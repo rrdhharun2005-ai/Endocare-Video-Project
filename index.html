@@ -2,15 +2,115 @@
 <html lang="en">
   <head>
     <meta charset="utf-8">
-    <title>EndoCare demo</title>
-    <meta name="description" content="Try EndoCare in the browser with made-up patients. Nothing is uploaded or saved.">
-    <!-- The app's smallest window. Phones zoom out to fit it. -->
-    <meta name="viewport" content="width=960">
+    <title>EndoCare: every theatre monitor, one recording</title>
+    <meta name="description" content="EndoCare records every monitor in an endoscopy theatre, plays them back together and trims without touching the original. Try it with made-up patients.">
+    <meta name="author" content="Ritesh Roshan">
+    <meta name="viewport" content="width=device-width">
+    <meta name="theme-color" content="#ffffff">
+    <link rel="canonical" href="https://rrdhharun2005-ai.github.io/Endocare-Video-Project/">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="EndoCare">
+    <meta property="og:description" content="Every monitor in the theatre, one recording. Try it with made-up patients.">
+    <meta property="og:url" content="https://rrdhharun2005-ai.github.io/Endocare-Video-Project/">
+    <meta property="og:image" content="https://rrdhharun2005-ai.github.io/Endocare-Video-Project/og.png">
+    <meta name="twitter:card" content="summary_large_image">
     <link rel="icon" href="./assets/logo-CXA81TOy.png">
-    <script type="module" crossorigin src="./assets/index-CGEP7Nzt.js"></script>
-    <link rel="modulepreload" crossorigin href="./assets/types-D6wjYUUG.js">
+    <link rel="apple-touch-icon" href="./apple-touch-icon.png">
+    <link rel="preload" href="./assets/sans-Medium-8jHNSei1.woff2" as="font" type="font/woff2" crossorigin>
+    <script>if (location.hash === '#workspace') document.documentElement.dataset.view = 'workspace';</script>
+    <script type="module" crossorigin src="./assets/index-C3FztV5R.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-DJudVWrr.css">
   </head>
   <body>
+    <div id="welcome">
+      <main>
+        <section class="hero">
+          <div class="hero-text">
+            <p class="hero-brand"><img src="./assets/logo-Cx1U28Lq.webp" alt="" width="72" height="72">EndoCare</p>
+            <h1>Every monitor in the theatre, one recording.</h1>
+            <p class="lead">Record each screen during an endoscopy, play them back together and trim the parts you don’t need. The original is never changed.</p>
+            <div class="actions">
+              <a class="enter" href="#workspace">Enter the workspace</a>
+              <a class="link" href="#asked">What the doctor asked for</a>
+            </div>
+            <p class="note">A demo with made-up patients. Nothing is uploaded, and a reload starts afresh.</p>
+          </div>
+
+          <figure class="player" aria-label="Four sample channels playing on one timeline">
+            <div class="screens">
+              <video src="./assets/channels-DUSB68CO.mp4" poster="./assets/channels-BOg2XwMT.webp" width="1120" height="630" muted playsinline preload="metadata" tabindex="-1" aria-hidden="true"></video>
+              <canvas aria-hidden="true"></canvas>
+            </div>
+            <div class="controls">
+              <button type="button" class="play" aria-label="Play">
+                <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path class="when-paused" d="M8 5.5v13l10.5-6.5z" /><path class="when-playing" d="M8 6h3v12H8zM13.5 6h3v12h-3z" /></svg>
+              </button>
+              <div class="track">
+                <div class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+                <div class="cut" aria-hidden="true"></div>
+                <div class="head" aria-hidden="true"></div>
+                <input type="range" min="0" max="90" step="0.1" value="0" aria-label="Position in the recording">
+              </div>
+            </div>
+          </figure>
+        </section>
+
+        <section class="asked" id="asked">
+          <h2>It began with a visit to the operating theatre</h2>
+          <p class="intro">Four monitors, one capture card, and software that recorded only the endoscopy screen. The doctor asked for one simple app to hold all of it.</p>
+          <table>
+            <thead><tr><th scope="col">The doctor asked for</th><th scope="col">What EndoCare does</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">A folder for each patient</th><td>Enter the patient’s details and the case gets its own folder. It is named by hospital number, never by the patient’s name.</td></tr>
+              <tr><th scope="row">Files stored from the capture card</th><td>Each channel is recorded as its own MP4 file. If recording is interrupted, EndoCare recovers what was saved the next time it opens.</td></tr>
+              <tr><th scope="row">Channels that can be added or removed</th><td>Every department has its own list, from one channel to sixteen.</td></tr>
+              <tr><th scope="row">All channels shown and edited together</th><td>They play on one clock, and one cut applies to them all.</td></tr>
+              <tr><th scope="row">Trimmed parts kept, with the patient’s name</th><td>Cuts wait in Trash beside the name and can be restored. There is no button to empty it.</td></tr>
+              <tr><th scope="row">Pictures from the video for reports</th><td>Take one from every channel at the same moment with a button, a key or a foot pedal that works as a keyboard.</td></tr>
+              <tr><th scope="row">Forgotten recordings trimmed</th><td>When the scope sits blank or still for 20 seconds or more at the end, EndoCare offers to trim it. You decide.</td></tr>
+            </tbody>
+          </table>
+        </section>
+
+        <section class="found">
+          <h2>What we learned before building</h2>
+          <div class="findings">
+            <article>
+              <h3>No editor did the whole job</h3>
+              <p>We compared ten open source editors. None played four separate recordings in step and trimmed each one without re-encoding. We started from LosslessCut, which cuts without losing quality, and built the rest.</p>
+              <a class="link" href="https://github.com/rrdhharun2005-ai/Endocare-Video-Project/blob/main/research/1-editors.md">Read the editor notes</a>
+            </article>
+            <article>
+              <h3>Idle trimming should be cautious</h3>
+              <p>On 20 made-up clips, the first idle finder never cut real footage. It left three noisy endings in, which is the safer mistake. Real theatre footage is still untested.</p>
+              <a class="link" href="https://github.com/rrdhharun2005-ai/Endocare-Video-Project/blob/main/research/3-idle-trim.md">Read the idle test</a>
+            </article>
+            <article>
+              <h3>Two programs may not share a card</h3>
+              <p>Windows doesn’t promise it. To run beside the theatre’s present software, split the video signal and give EndoCare a capture card of its own.</p>
+              <a class="link" href="https://github.com/rrdhharun2005-ai/Endocare-Video-Project/blob/main/research/4-capture.md">Read the capture notes</a>
+            </article>
+            <article>
+              <h3>Patient names don’t belong in file names</h3>
+              <p>File paths end up in logs, backups and email attachments. So files carry a number, and the name appears only inside the app.</p>
+              <a class="link" href="https://github.com/rrdhharun2005-ai/Endocare-Video-Project/blob/main/research/5-rules.md">Read the rules notes</a>
+            </article>
+          </div>
+        </section>
+
+        <section class="close">
+          <h2>Try it on a made-up case</h2>
+          <p>Open a patient, play four channels, make a cut and bring it back from Trash.</p>
+          <a class="enter" href="#workspace">Enter the workspace</a>
+          <p class="honest">EndoCare is not ready for hospital use. It has never been connected to a real capture card, and it still needs staff login and backup. <a class="link" href="https://github.com/rrdhharun2005-ai/Endocare-Video-Project#why-this-isnt-production-yet">See what is left to do</a></p>
+        </section>
+      </main>
+      <footer>
+        <span>Engineered by Ritesh Roshan</span>
+        <span>Open source under GPL-2.0, built on LosslessCut</span>
+        <a class="link" href="https://github.com/rrdhharun2005-ai/Endocare-Video-Project">Code on GitHub</a>
+      </footer>
+    </div>
     <div id="root"></div>
   </body>
 </html>
