@@ -1,4 +1,4 @@
-// The four sample channels on the front page: one video, one clock, one cut that can be restored.
+// The four sample channels on the front page: one video, one clock, one trimmed ending.
 const length = 90;
 const cutAt = 70;
 const time = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
@@ -43,34 +43,29 @@ export function startWelcome() {
   const head = part<HTMLElement>('.head');
   const range = part<HTMLInputElement>('input');
   const play = part<HTMLButtonElement>('.play');
-  const clock = part<HTMLOutputElement>('.clock');
-  const says = part<HTMLElement>('.says');
-  const restore = part<HTMLButtonElement>('.restore');
   let wanted = !matchMedia('(prefers-reduced-motion: reduce)').matches;
   let onScreen = false;
   let away = false;
   let frame = 0;
-
-  const isRestored = () => 'restored' in player.dataset;
 
   function draw() {
     const t = video.currentTime;
     head.style.left = `${(t / length) * 100}%`;
     if (document.activeElement !== range || !video.paused) range.value = String(t);
     range.setAttribute('aria-valuetext', time(t));
-    clock.textContent = `${time(t)} / 1:30`;
     drawVitals(canvas, t);
   }
 
   function tick() {
     // Playback leaves out what is in the trash, as it does in the app
-    if (!isRestored() && video.currentTime >= cutAt) video.currentTime = 0;
+    if (video.currentTime >= cutAt) video.currentTime = 0;
     draw();
     frame = requestAnimationFrame(tick);
   }
 
   function update() {
-    play.textContent = wanted ? 'Pause' : 'Play';
+    play.ariaLabel = wanted ? 'Pause' : 'Play';
+    player.toggleAttribute('data-playing', wanted);
     cancelAnimationFrame(frame);
     if (wanted && onScreen && !away) {
       video.play().catch(() => { wanted = false; update(); });
@@ -86,13 +81,6 @@ export function startWelcome() {
     wanted = false;
     video.currentTime = Number(range.value);
     update();
-  });
-  restore.addEventListener('click', () => {
-    const restored = player.toggleAttribute('data-restored');
-    says.textContent = restored ? 'The last 20 s are back. Nothing was lost.' : 'The scope went blank, so the last 20 s are in the trash.';
-    restore.textContent = restored ? 'Move to trash' : 'Restore';
-    if (restored) video.currentTime = cutAt - 2;
-    draw();
   });
   video.addEventListener('ended', () => { video.currentTime = 0; update(); });
   video.addEventListener('seeked', draw);
