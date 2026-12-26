@@ -1,8 +1,5 @@
-import { startWelcome } from './welcome/welcome.ts';
-
 const page = document.documentElement;
 const viewport = document.querySelector<HTMLMetaElement>('meta[name="viewport"]')!;
-const player = startWelcome();
 let workspace: Promise<unknown> | null = null;
 
 async function open() {
@@ -42,7 +39,6 @@ async function show() {
     if (globalThis.location.hash !== '#workspace') return;
   }
   const inside = globalThis.location.hash === '#workspace';
-  if (inside) player.pause(); else player.resume();
   const swap = () => {
     if (inside) page.dataset['view'] = 'workspace'; else delete page.dataset['view'];
     // The app's smallest window is 960 wide. Phones zoom out to fit it.
@@ -58,4 +54,6 @@ for (const link of document.querySelectorAll('.enter')) {
   link.addEventListener('pointerenter', () => { load().catch(() => null); }, { once: true });
 }
 globalThis.addEventListener('hashchange', show);
-await show();
+show();
+
+export {};
