@@ -144,17 +144,17 @@ const api: EndoCareApi = {
 
   listCases: async () => cases.values().map((file) => ({
     id: file.id,
-patient: file.patient,
-departmentId: file.department.id,
-departmentName: file.department.name,
-procedure: file.procedure,
-doctor: file.doctor,
-createdAt: file.createdAt,
+    patient: file.patient,
+    departmentId: file.department.id,
+    departmentName: file.department.name,
+    procedure: file.procedure,
+    doctor: file.doctor,
+    createdAt: file.createdAt,
     duration: caseDuration(file.tracks),
-trackCount: file.tracks.length,
-stillCount: file.stills.filter((still) => still.removedAt == null).length,
-trashCount: activeCuts(file.cuts).length,
-posterTrackId: file.tracks[0]?.id ?? null,
+    trackCount: file.tracks.length,
+    stillCount: file.stills.filter((still) => still.removedAt == null).length,
+    trashCount: activeCuts(file.cuts).length,
+    posterTrackId: file.tracks[0]?.id ?? null,
   })).toArray().toSorted((a, b) => b.createdAt.localeCompare(a.createdAt)),
   createCase: async ({ patient, departmentId, procedure, doctor }) => {
     const { id, name } = find(settings.departments, departmentId);

@@ -59,7 +59,7 @@ if (macArch != null) {
   }
 
   // Windows' own tar by its full path, because the one on PATH may be GNU tar (from Git), which doesn't support zip
-  await (isWindows ? execa(join(process.env['SystemRoot'] ?? 'C:/Windows', 'System32', 'tar.exe'), ['-xf', archive, '-C', dir]) : execa('tar', ['-xf', archive, '-C', dir]));
+  await execa(isWindows ? join(process.env['SystemRoot'] ?? 'C:/Windows', 'System32', 'tar.exe') : 'tar', ['-xf', archive, '-C', dir]);
 
   await mkdir(binDir);
   const extractedBinDir = join(dir, name, 'bin');
