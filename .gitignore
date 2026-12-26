@@ -1,0 +1,7 @@
+desktop.ini
+# Made by setup.ps1 or by running the app
+/demo/
+*.log
+__pycache__/
+# Another project's signing certificate
+/oss/vidcutter/_build/certs/

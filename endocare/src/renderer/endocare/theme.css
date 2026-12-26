@@ -1,0 +1,68 @@
+/* Colours come from the Antigravity light theme. Ink on white; red appears only while recording. */
+@font-face { font-family: 'Google Sans'; src: url('./fonts/GoogleSans-Regular.ttf'); font-weight: 400; font-display: block; }
+@font-face { font-family: 'Google Sans'; src: url('./fonts/GoogleSans-Medium.ttf'); font-weight: 500; font-display: block; }
+
+:root {
+  color-scheme: light;
+
+  --ink: #1d1d1f;
+  --ink-hover: #3a3a3c;
+  --secondary: #6e6e73;
+  --tertiary: #86868b;
+  --faint: #c7c7cc;
+
+  --paper: #ffffff;
+  --side: #f9f9f8;
+  --fill: #f0f0f2;
+  --hover: #efeeec;
+  --selected: #e8e8ed;
+  --line: #ececea;
+  --field-line: #e5e5ea;
+  --focus: #1d1d1f59;
+  --live: #d70015;
+
+  --radius-s: 6px;
+  --radius: 8px;
+  --radius-l: 12px;
+  --shadow-float: 0 0 0 1px #0000000a, 0 2px 6px #0000000a, 0 16px 40px #0000001a;
+
+  --text-title: 500 24px/30px var(--sans);
+  --text-heading: 500 15px/20px var(--sans);
+  --text-body: 400 13px/18px var(--sans);
+  --text-label: 500 13px/18px var(--sans);
+  --text-small: 400 12px/16px var(--sans);
+  --sans: 'Google Sans', 'Segoe UI', sans-serif;
+
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+  --quick: 120ms;
+  --calm: 220ms;
+  --bar: 44px;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html, body, #root { height: 100%; margin: 0; }
+body { overflow: hidden; background: var(--paper); color: var(--ink); font: var(--text-body); -webkit-font-smoothing: antialiased; user-select: none; cursor: default; }
+h1, h2, h3, p, ul, ol, dl, dd, figure { margin: 0; padding: 0; }
+h1, h2, h3 { font: var(--text-heading); }
+h1 { font: var(--text-title); letter-spacing: -0.01em; text-wrap: balance; }
+ul, ol { list-style: none; }
+button, input, select { font: inherit; color: inherit; }
+img, video, svg { display: block; }
+::selection { background: #d2d2d7; }
+:focus { outline: none; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb { background: #0000001f; border: 3px solid transparent; border-radius: 5px; background-clip: content-box; }
+::-webkit-scrollbar-thumb:hover { background-color: #0000003d; }
+
+/* Times line up when digits share a width */
+.time { font-variant-numeric: tabular-nums; }
+.quiet { color: var(--secondary); }
+.small { font: var(--text-small); }
+.truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.selectable { user-select: text; cursor: text; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 1ms !important; transition-duration: 1ms !important; }
+}

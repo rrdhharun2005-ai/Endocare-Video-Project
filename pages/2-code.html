@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Inside the editors</title>
+<meta name="claude:search" content="How LosslessCut, VidCutter, Mediabunny and OpenCut trim, grab stills, step frames and detect scenes, with real excerpts. Ends with the smallest multi-channel editor EndoCare needs, including a restorable trash.">
+<meta name="author" content="Ritesh Roshan">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e10);--ink:light-dark(#0b0b0c,#f2f2f3);--mute:light-dark(#5f5f66,#a2a2a9);--line:light-dark(#dcdce0,#2c2c31);--soft:light-dark(#f4f4f5,#17171a);--acc:#e5484d}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Google Sans",system-ui,sans-serif}
+main{max-width:760px;margin:0 auto;padding:56px 20px 80px}
+h1{font-size:clamp(32px,6vw,48px);line-height:1.12;font-weight:600;letter-spacing:-.02em;margin:0 0 18px}
+h2{font-size:22px;line-height:1.3;font-weight:600;margin:56px 0 12px}
+p,ul{margin:0 0 14px}li{margin-bottom:6px}
+a{color:inherit;text-underline-offset:3px}
+figure{margin:32px 0 0;min-width:0}figcaption,.src{color:var(--mute);font-size:14px}
+.src{margin:18px 0 4px;overflow-wrap:anywhere}
+pre,.wide{overflow-x:auto;max-width:100%}
+pre{background:var(--soft);padding:12px 14px;border-radius:8px;margin:0 0 14px;font:13px/1.55 ui-monospace,Consolas,monospace}
+code{font-family:ui-monospace,Consolas,monospace;font-size:.88em;overflow-wrap:anywhere}pre code{font-size:13px;overflow-wrap:normal}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:8px 14px 8px 0;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:500;color:var(--mute)}
+svg{display:block;width:100%;max-width:560px;height:auto}svg text{fill:var(--ink);font-family:"Google Sans",system-ui,sans-serif}
+</style>
+</head>
+<body>
+<main>
+<h1>The editor is one clock and a list of cuts</h1>
+<p>Every channel is a file placed on one timeline, and trimming adds a line to a list while the recording itself is never changed. So the trash is that list, restore is instant, and the synced grid of channels is the part we have to write ourselves.</p>
+
+<figure>
+<svg viewBox="0 0 360 290" role="img" aria-label="Four channels on one clock. Two cuts run across all four. Each cut is listed in the patient's trash and can be restored.">
+ <path d="M70 34H350M70 62H350M70 90H350M70 118H350" stroke="var(--line)" stroke-width="18"/>
+ <g font-size="13"><text x="4" y="39">Ch 1</text><text x="4" y="67">Ch 2</text><text x="4" y="95">Ch 3</text><text x="4" y="123">Ch 4</text></g>
+ <g fill="var(--acc)"><rect x="150" y="20" width="34" height="112"/><rect x="298" y="20" width="52" height="112"/></g>
+ <path d="M232 14V138" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="3 3"/><circle cx="232" cy="12" r="4" fill="var(--ink)"/>
+ <text x="232" y="154" font-size="13" text-anchor="middle">still</text>
+ <text x="167" y="154" font-size="13" text-anchor="middle">cut 1</text><text x="324" y="154" font-size="13" text-anchor="middle">cut 2</text>
+ <path d="M4 176H356" stroke="var(--line)"/>
+ <text x="4" y="200" font-size="15" font-weight="600">Trash: patient 1042</text>
+ <g font-size="13"><text x="4" y="228">Cut 1, 04:10 to 05:30</text><text x="356" y="228" text-anchor="end" text-decoration="underline">Restore</text>
+ <text x="4" y="254">Cut 2, 14:40 to end (idle)</text><text x="356" y="254" text-anchor="end" text-decoration="underline">Restore</text></g>
+ <path d="M4 238H356M4 264H356" stroke="var(--line)"/>
+ <text x="4" y="284" font-size="13" style="fill:var(--mute)">Illustration, not a screenshot.</text>
+</svg>
+</figure>
+
+<h2>A segment is just two times</h2>
+<p>LosslessCut's core type. A segment with no end is a marker.</p>
+<p class="src"><a href="https://github.com/mifi/lossless-cut/blob/89a3d70d40ef6deaae8b7e72c283917b2289374e/src/renderer/src/types.ts#L52-L56">lossless-cut src/renderer/src/types.ts:52-56</a></p>
+<pre><code>export interface SegmentBase {
+  start: number,
+  end?: number | undefined,
+  name?: string | undefined,
+}</code></pre>
+<p>It saves those segments in a small file beside the video and leaves the video alone.</p>
+<p class="src"><a href="https://github.com/mifi/lossless-cut/blob/89a3d70d40ef6deaae8b7e72c283917b2289374e/src/renderer/src/edlStore.ts#L90-L95">lossless-cut src/renderer/src/edlStore.ts:90-95</a></p>
+<pre><code>const projectData: LlcProject = {
+  version: 2,
+  mediaFileName: basename(mediaFilePath),
+  cutSegments: mapSaveableSegments(cutSegments),
+};
+await writeFile(savePath, JSON5.stringify(projectData, null, 2));</code></pre>
+
+<h2>Lossless trim is one ffmpeg command</h2>
+<p>Seek before the input, limit the length, copy the streams. VidCutter:</p>
+<p class="src"><a href="https://github.com/ozmartian/vidcutter/blob/62d9b0657fd841c74a8d5bb184512ddaddacbce2/vidcutter/libs/videoservice.py#L302-L303">vidcutter vidcutter/libs/videoservice.py:302-303</a></p>
+<pre><code>args = '-v error -ss {} -t {} -i "{}" -c copy {}-avoid_negative_ts 1 -y "{}"' \
+       .format(frametime, duration, source, stream_map, output)</code></pre>
+<p>LosslessCut builds the same shape, and by default adds <code>-avoid_negative_ts make_zero</code>.</p>
+<p class="src"><a href="https://github.com/mifi/lossless-cut/blob/89a3d70d40ef6deaae8b7e72c283917b2289374e/src/renderer/src/hooks/useFfmpegOperations.ts#L338-L343">lossless-cut src/renderer/src/hooks/useFfmpegOperations.ts:338-343</a></p>
+<pre><code>: [
+  ...(ssBeforeInput ? [...cutFromArgs, ...seekCompensationArgs] : []),
+  '-i', copyFileStreamsFiltered[0]!.path,
+  ...(!ssBeforeInput ? cutFromArgs : []),
+  ...cutToArgs,
+];</code></pre>
+<p>Mediabunny does it without ffmpeg, copying packets from the key packet at or before your start.</p>
+<p class="src"><a href="https://github.com/Vanilagy/mediabunny/blob/b9841632e89f9258e7d54039c18d239767e627ea/src/conversion.ts#L1621-L1622">mediabunny src/conversion.ts:1621-1622</a></p>
+<pre><code>let startPacket = await sink.getKeyPacket(this._startTimestamp, { verifyKeyPackets: true })
+  ?? await sink.getFirstKeyPacket({ verifyKeyPackets: true });</code></pre>
+
+<h2>Keyframes decide how accurate a copy can be</h2>
+<p>A copied stream can only start decoding at a keyframe. LosslessCut's smart cut re-encodes the short head up to the next keyframe, copies the rest and joins them.</p>
+<p class="src"><a href="https://github.com/mifi/lossless-cut/blob/89a3d70d40ef6deaae8b7e72c283917b2289374e/src/renderer/src/hooks/useFfmpegOperations.ts#L732-L737">lossless-cut src/renderer/src/hooks/useFfmpegOperations.ts:732-737</a></p>
+<pre><code>const frameDuration = getFrameDuration(detectedFps);
+// Subtract one frame so we don't end up with duplicates when concating, and make sure we don't create a 0 length segment
+const encodeCutToSafe = Math.max(desiredCutFrom + frameDuration, losslessCutFrom - frameDuration);
+
+console.log('Cutting/encoding smart part', { from: desiredCutFrom, to: encodeCutToSafe });
+await cutEncodeSmartPartWrapper({ cutFrom: desiredCutFrom, cutTo: encodeCutToSafe, outPath: smartCutEncodedPartOutPath });</code></pre>
+<p>We tested two synthetic files with keyframes in different places, asking both for 9 s:</p>
+<div class="wide"><table>
+<tr><th>Copy with ffmpeg 9.0.2</th><th>Channel A starts</th><th>Channel B starts</th></tr>
+<tr><td>Default</td><td>9 s</td><td>9 s</td></tr>
+<tr><td>With <code>make_zero</code></td><td>5 s</td><td>7 s</td></tr>
+</table></div>
+<p style="margin-top:14px">The default hides the extra frames from ffmpeg's decoder; whether a browser does is unconfirmed. An export should record where each output file really starts.</p>
+
+<h2>A still is one canvas draw</h2>
+<p class="src"><a href="https://github.com/mifi/lossless-cut/blob/89a3d70d40ef6deaae8b7e72c283917b2289374e/src/renderer/src/hooks/useFrameCapture.ts#L17-L23">lossless-cut src/renderer/src/hooks/useFrameCapture.ts:17-23</a></p>
+<pre><code>const canvas = document.createElement('canvas');
+canvas.width = video.videoWidth;
+canvas.height = video.videoHeight;
+
+canvas.getContext('2d')!.drawImage(video, 0, 0);
+
+const dataUri = canvas.toDataURL(`image/${format}`, quality);</code></pre>
+<p>This is LosslessCut's default over ffmpeg, to get exactly the frame on screen.</p>
+
+<h2>Frame step is arithmetic on the clock</h2>
+<p>Round to a frame number, add one, divide by frames per second. This assumes a constant frame rate, which we have not checked on the real recordings.</p>
+<p class="src"><a href="https://github.com/mifi/lossless-cut/blob/89a3d70d40ef6deaae8b7e72c283917b2289374e/src/renderer/src/App.tsx#L400-L406">lossless-cut src/renderer/src/App.tsx:400-406</a></p>
+<pre><code>const fps = detectedFps || 30;
+
+// try to align with frame
+const currentTimeNearestFrameNumber = getFrameCountRaw(fps, videoRef.current.currentTime);
+invariant(currentTimeNearestFrameNumber != null);
+const nextFrame = currentTimeNearestFrameNumber + direction;
+seekAbs(nextFrame / fps);</code></pre>
+
+<h2>Playing several channels in sync is ours to build</h2>
+<div class="wide"><table>
+<tr><th>Project</th><th>Several videos at once</th></tr>
+<tr><td>LosslessCut</td><td>Weak. One main player; extra files are only packed into one output.</td></tr>
+<tr><td>VidCutter</td><td>One player; files are joined end to end.</td></tr>
+<tr><td>Mediabunny</td><td>A library; no multi-file player found.</td></tr>
+<tr><td>OpenCut classic</td><td>Stacked tracks drawn on one canvas, driven by a wall clock.</td></tr>
+</table></div>
+<p style="margin-top:14px">LosslessCut does have the useful trick, in a fallback preview that makes one player follow another: jump if more than 1 s apart, otherwise nudge the speed.</p>
+<p class="src"><a href="https://github.com/mifi/lossless-cut/blob/89a3d70d40ef6deaae8b7e72c283917b2289374e/src/renderer/src/util/previewSync.ts#L10-L16">lossless-cut src/renderer/src/util/previewSync.ts:10-16</a></p>
+<pre><code>if (wallDiff &gt; 0.3) return 1.5;
+if (wallDiff &lt; -0.3) return 0.75;
+if (wallDiff &gt; 0.1) return 1.05;
+if (wallDiff &lt; -0.1) return 0.95;
+// hysteresis: keep correcting until almost in sync, but stop if we overshoot
+if (Math.abs(wallDiff) &gt;= 0.03 &amp;&amp; (wallDiff &gt; 0 ? currentFactor &gt; 1 : currentFactor &lt; 1)) return wallDiff &gt; 0 ? 1.05 : 0.95;
+return 1;</code></pre>
+<p>OpenCut takes its time from the computer's clock, so no single video is in charge.</p>
+<p class="src"><a href="https://github.com/OpenCut-app/opencut-classic/blob/cf5e79e919144200294fb9fed22a222592a0aeea/apps/web/src/core/managers/playback-manager.ts#L217-L222">opencut-classic apps/web/src/core/managers/playback-manager.ts:217-222</a></p>
+<pre><code>const elapsedSeconds =
+  (performance.now() - this.playbackStartWallTime) / 1000;
+const rawTime = addMediaTime({
+  a: this.playbackStartTime,
+  b: mediaTimeFromSeconds({ seconds: elapsedSeconds }),
+});</code></pre>
+
+<h2>Black and silence detection exist, freeze detection does not</h2>
+<p>LosslessCut already turns ffmpeg's log lines into segments for black, silence and scene changes.</p>
+<p class="src"><a href="https://github.com/mifi/lossless-cut/blob/89a3d70d40ef6deaae8b7e72c283917b2289374e/src/main/ffmpeg.ts#L414">lossless-cut src/main/ffmpeg.ts:414</a></p>
+<pre><code>'-filter:v', `blackdetect=${mapFilterOptions(filterOptions)}`,</code></pre>
+<p>It has no <code>freezedetect</code>, though the same runner would take it. Which one suits idle footage depends on what that footage looks like, which we do not know. The code is GPL-2.0.</p>
+
+<h2>About 2 percent of the code does the work</h2>
+<div class="wide"><table>
+<tr><th>Project</th><th>Parts that matter</th><th>Whole code</th></tr>
+<tr><td>LosslessCut</td><td>about 655 lines</td><td>26,970</td></tr>
+<tr><td>VidCutter</td><td>about 160 lines</td><td>8,452</td></tr>
+</table></div>
+
+<h2>The data is a patient, a case and four lists</h2>
+<pre><code>Department { name, channels[ {id, name, order} ] }
+Patient    { id, name, folder }
+Case       { patient, department, startedAt,
+  tracks[ {channel, file, offset} ],
+  cuts[   {in, out, by, at, restoredAt?} ],
+  stills[ {channel, t, file} ] }
+
+time in a file = case time - track offset
+trash          = cuts not yet restored</code></pre>
+<p><strong>A cut applies to every channel.</strong> They are views of one event. A channel can be hidden or left out of an export, but it has no cuts of its own.</p>
+<p>The operations are open a case, play and seek, step one frame, cut, restore, accept a suggested idle cut, take a still, and export a copy.</p>
+
+<h2>Keep the trash as a list, not as files</h2>
+<div class="wide"><table>
+<tr><th></th><th>List of cuts</th><th>Trash files</th></tr>
+<tr><td>Trim</td><td>Add one row</td><td>Run ffmpeg per channel, rewrite the recording</td></tr>
+<tr><td>Restore</td><td>Mark the row restored</td><td>Join the pieces back, per channel</td></tr>
+<tr><td>Accuracy</td><td>Exact</td><td>Lands on keyframes; channels can slip</td></tr>
+<tr><td>Crash halfway</td><td>Nothing lost</td><td>Recording can be left part written</td></tr>
+</table></div>
+<p style="margin-top:14px">The list is both simpler and safer, and it still shows as a trash under the patient's name. It does not free disk space. If that matters, make deleting the original a separate, deliberate step after an export, with a retention period the hospital chooses.</p>
+
+<h2>EndoCare needs about 700 to 1,000 lines</h2>
+<div class="wide"><table>
+<tr><th>Piece</th><th>Estimated lines</th></tr>
+<tr><td>Patient form, folders, save and load</td><td>130</td></tr>
+<tr><td>Department channel settings</td><td>40</td></tr>
+<tr><td>Clock and sync</td><td>120</td></tr>
+<tr><td>Channel grid and timeline</td><td>230</td></tr>
+<tr><td>Trash and restore</td><td>50</td></tr>
+<tr><td>Controls, keys, pedal</td><td>70</td></tr>
+<tr><td>Stills</td><td>50</td></tr>
+<tr><td>Export</td><td>110</td></tr>
+</table></div>
+<p style="margin-top:14px">These are judgements, not measurements. They leave out recording from the capture card, idle detection, report layout, styling, accounts and packaging.</p>
+
+<h2>What we still don't know</h2>
+<ul>
+<li>Whether the four monitors arrive as four files or one combined picture.</li>
+<li>How each file's start time would be known, and whether separate captures drift.</li>
+<li>Codec, frame rate and keyframe spacing of the real MP4s.</li>
+<li>How many videos the OT computer can play at once.</li>
+<li>Whether the trash is also meant to free space, and how long recordings must be kept.</li>
+</ul>
+
+<h2>Sources</h2>
+<p>Read, not built or run, on 26 December 2026. Each excerpt links to its lines at the exact commit.</p>
+<ul>
+<li><a href="https://github.com/mifi/lossless-cut/tree/89a3d70d40ef6deaae8b7e72c283917b2289374e">mifi/lossless-cut at 89a3d70</a>, GPL-2.0</li>
+<li><a href="https://github.com/Vanilagy/mediabunny/tree/b9841632e89f9258e7d54039c18d239767e627ea">Vanilagy/mediabunny at b984163</a>, MPL-2.0</li>
+<li><a href="https://github.com/ozmartian/vidcutter/tree/62d9b0657fd841c74a8d5bb184512ddaddacbce2">ozmartian/vidcutter at 62d9b06</a>, GPL-3.0</li>
+<li><a href="https://github.com/OpenCut-app/opencut-classic/tree/cf5e79e919144200294fb9fed22a222592a0aeea">OpenCut-app/opencut-classic at cf5e79e</a>, MIT, archived</li>
+<li><a href="https://github.com/OpenCut-app/OpenCut/tree/e668010778568641babef2cc40be4703ae6916d6">OpenCut-app/OpenCut at e668010</a>, MIT, a rewrite not yet usable as an editor</li>
+</ul>
+</main>
+</body>
+</html>

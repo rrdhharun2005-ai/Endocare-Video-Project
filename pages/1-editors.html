@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Open source editors</title>
+<meta name="claude:search" content="Which open source video editor or library a minimal multi-channel operation theatre editor should be built on. Compares forking an editor with writing a small one over a library, with licences, activity, sizes and a lossless trim test.">
+<meta name="author" content="Ritesh Roshan">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e10);--ink:light-dark(#0b0b0c,#f2f2f3);--mute:light-dark(#5f5f66,#a2a2aa);--line:light-dark(#e4e4e7,#2a2a30);--fill:light-dark(#d9d9de,#35353c);--red:#e5484d}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Google Sans",system-ui,sans-serif}
+main{max-width:880px;margin:0 auto;padding:48px 20px 80px}
+h1{font-size:clamp(32px,5.5vw,46px);line-height:1.12;font-weight:600;margin:0 0 16px}
+h2{font-size:22px;line-height:1.3;font-weight:600;margin:48px 0 12px}
+p,li{max-width:68ch}
+a{color:inherit}
+code{font:14px ui-monospace,Consolas,monospace}
+figure{margin:32px 0 0}
+.ch{display:grid;grid-template-columns:96px minmax(0,1fr);gap:12px;align-items:center;margin-bottom:8px;font-size:14px;color:var(--mute)}
+.track{position:relative;height:32px;background:var(--fill);border-radius:3px}
+.track i{position:absolute;top:0;bottom:0;left:62%;right:0;background:repeating-linear-gradient(135deg,var(--bg) 0 4px,var(--fill) 4px 8px)}
+.track b{position:absolute;top:-4px;bottom:-4px;left:62%;width:3px;background:var(--red)}
+.key{display:grid;grid-template-columns:96px minmax(0,1fr);gap:12px;font-size:14px}
+.key div{display:flex;justify-content:space-between;gap:8px}
+.key div span:first-child{width:62%}
+figcaption{margin-top:12px;color:var(--mute);font-size:14px}
+.wrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:640px;font-size:14px}
+th,td{text-align:left;vertical-align:top;padding:9px 12px 9px 0;border-bottom:1px solid var(--line)}
+th{font-weight:500;color:var(--mute)}
+tr.pick td{font-weight:600}
+tr.pick td:first-child{color:var(--red)}
+</style>
+</head>
+<body>
+<main>
+<h1>Write a small editor on Mediabunny; do not fork one</h1>
+<p>No open source editor we checked plays several recordings in step and trims each one without re-encoding. A small app of our own can, using Mediabunny (MPL-2.0) to cut, with a bundled FFmpeg as the fallback.</p>
+
+<figure aria-label="Four channel timelines with one shared cut line">
+<div class="ch"><span>Monitor 1</span><div class="track"><i></i><b></b></div></div>
+<div class="ch"><span>Monitor 2</span><div class="track"><i></i><b></b></div></div>
+<div class="ch"><span>Monitor 3</span><div class="track"><i></i><b></b></div></div>
+<div class="ch"><span>Monitor 4</span><div class="track"><i></i><b></b></div></div>
+<div class="key"><span></span><div><span>kept</span><span>patient's trash, can be restored</span></div></div>
+<figcaption>One cut, every channel. Four here; the number is a setting per department.</figcaption>
+</figure>
+
+<h2>Four test files trimmed in a tenth of a second</h2>
+<p>We gave Mediabunny 1.66.8 four 20-second H.264 clips and cut 3 s to 11 s on all of them. It took 96 ms, and every stored packet matched the source, so nothing was re-encoded and no quality was lost.</p>
+<p>One catch to tell the doctor: a copied video can only begin on a keyframe. Playback starts where you cut, but the file still holds up to one keyframe interval from before it (1 s in the test), hidden only from players that respect the edit list. Its guide says this kind of trim re-encodes; in this version it did not, so pin the version and test it.</p>
+
+<h2>Forking gets one video or one merged video, never N</h2>
+<div class="wrap"><table>
+<tr><th>Editor</th><th>Licence</th><th>Stars, latest release</th><th>Cuts without re-encoding</th><th>Several videos in step</th></tr>
+<tr><td><a href="https://github.com/mifi/lossless-cut">LosslessCut</a></td><td>GPL-2.0</td><td>47.6k, Oct 2026</td><td>Yes</td><td>No, one player</td></tr>
+<tr><td><a href="https://github.com/OpenCut-app/opencut-classic">OpenCut classic</a></td><td>MIT</td><td>archived</td><td>No</td><td>Merges into one</td></tr>
+<tr><td><a href="https://github.com/mltframework/shotcut">Shotcut</a></td><td>GPL-3.0</td><td>16k, Nov 2026</td><td>Not found</td><td>Merges into one</td></tr>
+<tr><td><a href="https://github.com/KDE/kdenlive">Kdenlive</a></td><td>GPL-3.0</td><td>6.4k, Dec 2026</td><td>Not found</td><td>Multicam switching, one output</td></tr>
+<tr><td><a href="https://github.com/OpenShot/openshot-qt">OpenShot</a></td><td>GPL-3.0</td><td>7k, Dec 2026</td><td>Not found</td><td>Merges into one</td></tr>
+<tr><td><a href="https://github.com/mean00/avidemux2">Avidemux</a></td><td>GPL-2.0</td><td>1k, 2022</td><td>Yes</td><td>No</td></tr>
+<tr><td><a href="https://github.com/ozmartian/vidcutter">VidCutter</a></td><td>GPL-3.0</td><td>2k, 2021</td><td>Yes</td><td>No</td></tr>
+<tr><td><a href="https://github.com/Kinovea/Kinovea">Kinovea</a></td><td>GPL-2.0</td><td>549, 2025.2</td><td>Unconfirmed</td><td>Two only</td></tr>
+</table></div>
+<p>The new OpenCut (MIT) is being rewritten and is not ready. Olive has had no commit since December 2024.</p>
+
+<h2>Among libraries, Mediabunny fits and Remotion is out</h2>
+<div class="wrap"><table>
+<tr><th>Library</th><th>Licence</th><th>Verdict</th></tr>
+<tr class="pick"><td><a href="https://github.com/Vanilagy/mediabunny">Mediabunny</a></td><td>MPL-2.0</td><td>Pick. TypeScript, no dependencies, about 195 KB compressed. Our code can stay closed.</td></tr>
+<tr><td><a href="https://github.com/FFmpeg/FFmpeg">FFmpeg</a></td><td>LGPL, or GPL by build</td><td>Fallback. Handles formats a browser cannot. Ship an LGPL build.</td></tr>
+<tr><td><a href="https://github.com/mpv-player/mpv">libmpv</a></td><td>GPL, or LGPL by build</td><td>Keep in reserve if browser playback stutters.</td></tr>
+<tr><td><a href="https://github.com/mltframework/mlt">MLT</a></td><td>LGPL-2.1</td><td>Built to render a new video, which we do not need.</td></tr>
+<tr><td><a href="https://github.com/ffmpegwasm/ffmpeg.wasm">ffmpeg.wasm</a></td><td>MIT wrapper, GPL core</td><td>No gain over native FFmpeg.</td></tr>
+<tr><td><a href="https://github.com/remotion-dev/remotion">Remotion</a></td><td><a href="https://github.com/remotion-dev/remotion/blob/main/LICENSE.md">Own licence</a></td><td>Not open source. Paid for companies over 3 employees.</td></tr>
+</table></div>
+
+<h2>The written requirements are mostly our own code either way</h2>
+<p>Patient folders, recording from the capture card, adding and removing channels, the trash and report stills are app features that no editor gives us as asked. The safest trash is simple: keep the original, write the trimmed copy, and move the original into the patient's trash. Then nothing is ever lost.</p>
+<p>Each recording should store its start time so channels line up, and record with a keyframe every second so that hidden lead-in stays small. Browser playback is good for review but is <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLVideoElement/requestVideoFrameCallback">not guaranteed frame-exact</a>.</p>
+
+<h2>What would change the answer</h2>
+<ul>
+<li>Files the browser cannot decode: use the FFmpeg fallback.</li>
+<li>Four HD videos stutter on the theatre PC: play them with libmpv.</li>
+<li>The doctor wants one merged video with titles: open the files in Shotcut as a separate program.</li>
+<li>Only one channel, and GPL is acceptable: fork LosslessCut.</li>
+</ul>
+
+<h2>What we still don't know</h2>
+<ul>
+<li>The capture card, codec, resolution, frame rate and PC.</li>
+<li>How four or more HD videos play on that PC. Not tested.</li>
+<li>Whether the hospital's other players respect the hidden lead-in.</li>
+<li>How the trim behaves on real recordings, with sound and longer keyframe gaps.</li>
+<li>"Not found" in the editor table means not found in what we checked.</li>
+</ul>
+
+<h2>Sources</h2>
+<p>Repository pages linked above, checked 26 December 2026. Also <a href="https://mediabunny.dev/guide/converting-media-files">Mediabunny trimming guide</a>, <a href="https://github.com/FFmpeg/FFmpeg/blob/master/LICENSE.md">FFmpeg licence</a>, <a href="https://www.mozilla.org/en-US/MPL/2.0/FAQ/">MPL FAQ</a>, <a href="https://www.gnu.org/licenses/gpl-faq.html#InternalDistribution">GPL FAQ on internal use</a>, <a href="https://www.kinovea.org/features.html">Kinovea features</a>.</p>
+</main>
+</body>
+</html>

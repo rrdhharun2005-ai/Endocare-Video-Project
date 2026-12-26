@@ -1,0 +1,43 @@
+# EndoCare's installer. Only EndoCare's own bundle ships: no node_modules, no LosslessCut window.
+appId: care.endocare.app
+productName: EndoCare
+copyright: EndoCare is a fork of LosslessCut, copyright Mikael Finstad. GPL-2.0-only.
+extraMetadata:
+  name: endocare
+  productName: EndoCare
+  version: 0.1.0
+  description: Records, reviews and trims every monitor of an endoscopy theatre
+  main: out/main/endocare.js
+directories:
+  output: dist-endocare
+  buildResources: build-endocare
+files:
+  - out/**/*
+  - '!node_modules/**'
+npmRebuild: false
+asar: true
+electronFuses:
+  runAsNode: false
+  enableNodeOptionsEnvironmentVariable: false
+  enableNodeCliInspectArguments: false
+  enableEmbeddedAsarIntegrityValidation: true
+  onlyLoadAppFromAsar: true
+electronLanguages: [en-US]
+extraResources:
+  - from: ffmpeg/win32-x64/lib
+    to: .
+  - from: build-endocare/licenses
+    to: licenses
+win:
+  icon: build-endocare/icon.png
+  target:
+    - target: nsis
+      arch: x64
+# For all users, so that the program folder can't be changed by the person signed in.
+nsis:
+  oneClick: false
+  perMachine: true
+  allowElevation: true
+  allowToChangeInstallationDirectory: false
+  deleteAppDataOnUninstall: false
+publish: null

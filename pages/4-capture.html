@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Four monitor capture</title>
+<meta name="claude:search" content="How video from the monitors in an operation theatre reaches one recording app: signal path, capture hardware for 1, 2, 4 or 8 channels, patient folder layout, crash-safe recording and a site visit checklist.">
+<meta name="author" content="Ritesh Roshan">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e10);--ink:light-dark(#0b0b0c,#f2f2f3);--mute:light-dark(#5f5f66,#a0a0a8);--line:light-dark(#d9d9de,#303036);--red:#e5484d}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Google Sans",system-ui,sans-serif}
+main{max-width:760px;margin:0 auto;padding:40px 18px 80px}
+h1{font-size:clamp(32px,6vw,46px);line-height:1.1;font-weight:600;margin:0 0 14px}
+h2{font-size:22px;font-weight:600;line-height:1.25;margin:52px 0 10px}
+p{margin:0 0 12px}a{color:inherit}
+.lead{font-size:18px;color:var(--mute)}
+.pick{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:28px 0 12px;font-size:14px;color:var(--mute)}
+.pick button{font:inherit;min-width:44px;padding:6px 10px;border:1px solid var(--line);border-radius:6px;background:none;color:var(--ink);cursor:pointer}
+.pick button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.path{display:grid;grid-template-columns:minmax(0,1.3fr) 18px minmax(0,1fr) 18px minmax(0,1.3fr);row-gap:8px;font-size:13px;line-height:1.3;align-items:stretch}
+.path>div{min-width:0;overflow-wrap:anywhere}
+.head{color:var(--mute);padding-bottom:2px}
+.src,.port{border:1px solid var(--line);border-radius:6px;padding:8px;min-height:50px}
+.port{border-color:var(--ink)}
+.wire{align-self:center;height:2px;background:var(--red)}
+.app{grid-column:5;border:2px solid var(--ink);border-radius:8px;padding:10px;display:flex;flex-direction:column;justify-content:center;gap:8px}
+.app b{font-size:16px;font-weight:600}
+.cap{font-size:14px;color:var(--mute);margin-top:10px}
+.wrap{overflow-x:auto;margin:8px 0 14px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:7px 12px 7px 0;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:500;color:var(--mute)}
+pre{font:13px/1.55 ui-monospace,Consolas,monospace;overflow-x:auto;margin:8px 0 14px;padding:14px 0;border-block:1px solid var(--line)}
+ul{padding-left:20px;margin:0 0 12px}li{margin-bottom:5px}
+.src-list{font-size:14px;color:var(--mute);overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<main>
+<h1>Record each channel ourselves, straight into the patient's folder</h1>
+<p class="lead">Each source feeds its own capture input, and EndoCare writes one video per channel. No vendor API is needed, and the number of channels is just a list the department edits.</p>
+
+<div class="pick" role="group" aria-label="Channels in the room">Channels in the room
+<button data-n="1">1</button><button data-n="2">2</button><button data-n="4" aria-pressed="true">4</button><button data-n="8">8</button></div>
+<div class="path" id="path" role="img" aria-label="Each monitor source sends a copy of its video to one capture input; all inputs feed EndoCare, which writes the patient folder."></div>
+<p class="cap" id="hw"></p>
+
+<h2>The card copies the signal; the monitor stays as it is</h2>
+<p>A monitor is only a screen. The picture starts at the endoscopy processor or other device, and we take a second output from it, or add a splitter, or use the monitor's loop-through. Which one this theatre has is not yet known.</p>
+<p>The card streams all the time. A foot pedal does not make it capture; it tells the software to keep the current frame.</p>
+
+<h2>Two programs should not be assumed to share one card</h2>
+<p>Windows can share a USB capture device only under certain settings (a per-device opt-in, or a Windows 11 camera switch), and PCIe card behaviour is untested. So to run beside the vendor app, <strong>split the video and give EndoCare its own input</strong>.</p>
+<p>The vendor app is very likely VisualScopy, sold in India with a capture card and foot switch. Its listing mentions JPEG stills, AVI, MP4 or WMV video, and pen drive or FTP export. No folder path, DICOM or API is documented. Watching its folder is a fallback: copy finished files, never touch the originals.</p>
+<p>Order of work: test one USB capture box on a non-endoscopy channel, then build all channels on a proper card, then bring endoscopy in through a splitter.</p>
+
+<h2>Four channels want one quad card, not four USB boxes</h2>
+<p>One 1080p30 channel is about 124 MB/s uncompressed (1920 × 1080 × 2 bytes × 30). USB 3.0 gives about 400 MB/s, so one USB controller holds three such channels, or one at 60 fps. A quad PCIe card gives each input about 400 MB/s.</p>
+<div class="wrap"><table>
+<tr><th>Channels</th><th>Hardware</th></tr>
+<tr><td>1</td><td>One USB box, such as Magewell USB Capture HDMI Gen 2</td></tr>
+<tr><td>2</td><td>Two boxes on separate controllers, or Magewell Pro Capture Dual HDMI</td></tr>
+<tr><td>4</td><td>Magewell Pro Capture Quad HDMI or Quad SDI; DeckLink Duo 2 (SDI)</td></tr>
+<tr><td>8</td><td>Two quad cards, or an eight-port SDI card such as DeckLink Quad 2</td></tr>
+</table></div>
+<p>Magewell suits us better: DeckLink needs an FFmpeg build that may not be redistributed. Capture cards will not record copy-protected (HDCP) HDMI.</p>
+<p><strong>Ask the hospital's biomedical engineer before plugging in.</strong> A PC wired to medical equipment can fall under IEC 60601-1, and ordinary video cables do not isolate.</p>
+
+<h2>Encoding eight channels is fine on a hardware encoder</h2>
+<p>Seconds needed to encode 20 seconds of 1080p30 per channel. Measured on a development laptop (Core Ultra 9, RTX 4050) with a synthetic picture, without capture or screen drawing.</p>
+<div class="wrap"><table>
+<tr><th>Encoder</th><th>1</th><th>4</th><th>8</th></tr>
+<tr><td>x264 on the CPU</td><td>3.0</td><td>10.1</td><td>15.9</td></tr>
+<tr><td>Intel Quick Sync</td><td>2.5</td><td>4.2</td><td>6.7</td></tr>
+<tr><td>NVIDIA NVENC</td><td>1.5</td><td>4.9</td><td>9.4</td></tr>
+<tr><td>Preview downscale only</td><td>0.9</td><td>1.4</td><td>2.6</td></tr>
+</table></div>
+<p>Preview takes the raw frames before encoding, shrinks them to tile size and may drop to 10 fps. A stuck preview must never stall a recording.</p>
+
+<h2>An ordinary MP4 is lost in a crash, so record MKV</h2>
+<p>We killed the recorder after 12 seconds. The plain MP4 would not open. MKV and fragmented MP4 gave back about 9.7 seconds. Record MKV, convert to MP4 without re-encoding on stop, and repair leftovers at startup. A power cut can lose more, so add a UPS.</p>
+<pre>ffmpeg -f dshow -video_size 1920x1080 -framerate 30 -i video="DEVICE PATH" \
+  -c:v h264_qsv -b:v 8M -g 30 -f matroska rec-001.mkv
+ffmpeg -i rec-001.mkv -c copy -movflags +faststart rec-001.mp4</pre>
+<p>The second line was run here. The first still needs a real capture card. One process per channel means one dead cable does not stop the others. All files take their start time from the PC clock.</p>
+
+<h2>Remember each input by serial or socket, never by order</h2>
+<p>Each channel stores a name, order, resolution and device identity. Windows gives every capture device a unique device path; a unit with a real serial number keeps its identity across ports, one without follows the socket. Match serial, then path, label the sockets, and if neither matches show "channel missing" with live pictures to reassign.</p>
+
+<h2>The pedal is probably a USB keyboard, which needs checking</h2>
+<p>If it is, Windows Raw Input can tell it apart from the real keyboard, even with the app in the background. If it plugs into the processor instead, the PC never hears it. Press it with Notepad open and see.</p>
+
+<h2>One folder per visit, with its own trash</h2>
+<pre>EndoCare/Endoscopy/2026/
+  P1042_Surname-Given/
+    2026-12-26_1405/
+      case.json      patient, files, stills, cuts
+      channels/
+        01-endoscope/rec-001.mp4
+        02-name/rec-001.mp4
+      stills/        P1042_01_140912.jpg
+      trash/         Surname-Given_P1042_01_00-41-10.mp4</pre>
+<p>Trimming never destroys: the removed part is saved in the case's trash under the patient's name and the cut is noted in case.json, so it can be restored. Keep the disk encrypted and out of cloud sync.</p>
+
+<h2>At 8 Mbit/s, four channels use 14.4 GB an hour</h2>
+<p>8 Mbit/s × 3600 ÷ 8 = 3.6 GB per channel per hour. That bitrate is our choice, not a measurement of the theatre's files. Six recorded hours a day is about 86 GB.</p>
+<div class="wrap"><table>
+<tr><th>Channels</th><th>1</th><th>2</th><th>4</th><th>8</th></tr>
+<tr><td>GB per hour</td><td>3.6</td><td>7.2</td><td>14.4</td><td>28.8</td></tr>
+</table></div>
+
+<h2>On the next visit</h2>
+<ul>
+<li>Photograph all four monitors live and name what each shows.</li>
+<li>Photograph the backs of monitors, processor and other devices: ports, cables, model plates, splitters.</li>
+<li>Photograph the capture card or box, the pedal and where its cable ends, the PC's free slots and Device Manager.</li>
+<li>In the vendor app: version, save folder, one recorded file's format, resolution and frame rate (cover names).</li>
+<li>Press the pedal with Notepad open. Try the Windows Camera app while the vendor app runs.</li>
+<li>Ask: may we add a splitter, and who approves it? Do monitors 2 to 4 always need recording? Which channel does a pedal press grab? Cases a day, how long files are kept, who may delete? Is audio needed?</li>
+</ul>
+
+<h2>What we still don't know</h2>
+<p>The installed product and its folder; card, monitor and processor models; connectors; the PC; pedal type; whether any source is copy-protected; how a PCIe card names its inputs; how closely channels line up; load on the theatre PC.</p>
+
+<h2>Sources</h2>
+<ul class="src-list">
+<li><a href="https://visualscopy.com/download">VisualScopy download page</a> and <a href="https://www.indiamart.com/proddetail/visualscopy-hd-7921035397.html">HD listing</a></li>
+<li>Microsoft: <a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/stream/usb-video-class-driver-overview">USB video driver</a>, <a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/stream/dshow-bridge-implementation-guidance-for-usb-video-class-devices">sharing</a>, <a href="https://learn.microsoft.com/en-us/windows/win32/directshow/selecting-a-capture-device">device path</a>, <a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/usbcon/usb-device-specific-registry-settings">serials</a>, <a href="https://learn.microsoft.com/en-us/windows/win32/inputdev/about-raw-input">Raw Input</a></li>
+<li>Magewell: <a href="https://www.magewell.com/tech-specs/pro-capture-quad-hdmi">Quad HDMI</a>, <a href="https://www.magewell.com/tech-specs/pro-capture-quad-sdi">Quad SDI</a>, <a href="https://www.magewell.com/tech-specs/usb-capture-hdmi-gen-2">USB HDMI</a>, <a href="https://www.magewell.com/kb/usb-capture/get-started?page=3">USB bandwidth</a>, <a href="https://www.magewell.com/kb/usb-capture/troubleshooting?page=3">Windows sharing switch</a>, <a href="https://magewell.com/kb/detail/000050048/eco-capture">HDCP</a></li>
+<li>Blackmagic: <a href="https://www.blackmagicdesign.com/products/decklink/techspecs/W-DLK-30">Duo 2</a>; <a href="https://github.com/FFmpeg/FFmpeg/blob/master/configure">FFmpeg non-free list</a></li>
+<li><a href="https://ffmpeg.org/ffmpeg-devices.html">FFmpeg devices</a> (LGPL, GPL with x264), <a href="https://gstreamer.freedesktop.org/documentation/mediafoundation/mfvideosrc.html">GStreamer</a> (LGPL), <a href="https://github.com/obsproject/obs-studio">OBS</a> (GPL), useful for bench tests</li>
+<li><a href="https://scn.eu/en/guides/medical-panel-pc-iec-60601/">Vendor guide on IEC 60601-1</a> (the standard itself was not read)</li>
+</ul>
+</main>
+<script>
+(function(){
+var names=["Endoscopy","Monitor 2","Monitor 3","Monitor 4","Channel 5","Channel 6","Channel 7","Channel 8"];
+var hw={1:"One channel: one USB capture box. 124 MB/s at 1080p30.",2:"Two channels: two USB boxes on separate controllers, or a dual card. 249 MB/s in total.",4:"Four channels: one quad PCIe card. 498 MB/s in total at 1080p30.",8:"Eight channels: two quad cards or one eight-port card. 995 MB/s in total."};
+var p=document.getElementById("path");
+function draw(n){
+var h='<div class="head">Device behind each monitor</div><div></div><div class="head">Capture input</div><div></div><div class="head">PC</div>';
+for(var i=0;i<n;i++){
+h+='<div class="src" style="grid-column:1;grid-row:'+(i+2)+'">'+names[i]+'</div><div class="wire" style="grid-column:2;grid-row:'+(i+2)+'"></div><div class="port" style="grid-column:3;grid-row:'+(i+2)+'">Input '+(i+1)+'</div><div class="wire" style="grid-column:4;grid-row:'+(i+2)+'"></div>';
+}
+h+='<div class="app" style="grid-row:2 / span '+n+'"><b>EndoCare</b>'+(n>1?'<span>Shows all '+n+', records each</span><span>Patient folder</span>':'<span>Patient folder</span>')+'</div>';
+p.innerHTML=h;
+document.getElementById("hw").textContent=hw[n]+" Red lines are a copy of the video; the monitors stay connected.";
+}
+var bs=document.querySelectorAll(".pick button");
+bs.forEach(function(b){b.onclick=function(){bs.forEach(function(x){x.setAttribute("aria-pressed",x===b)});draw(+b.dataset.n)}});
+draw(4);
+})();
+</script>
+</body>
+</html>

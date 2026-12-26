@@ -1,0 +1,73 @@
+name: EndoCare security
+
+on:
+  push:
+    branches: [endocare]
+  pull_request:
+  # New advisories appear without a commit
+  schedule:
+    - cron: '0 3 * * 1'
+
+permissions:
+  contents: read
+
+jobs:
+  security:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+
+    steps:
+      - run: git config --global core.autocrlf false
+
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+
+      - run: corepack enable
+
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 24
+          cache: yarn
+
+      - run: yarn install --immutable
+
+      - name: FFmpeg
+        run: |
+          node script/downloadFfmpeg.ts win32-x64
+          echo "ENDOCARE_FFMPEG_DIR=$(cygpath -w "$PWD/ffmpeg/win32-x64/lib")" >> "$GITHUB_ENV"
+
+      - name: Typecheck
+        run: yarn tsc -p tsconfig.endocare.json
+
+      - name: Lint
+        run: yarn oxlint --type-aware --deny-warnings src/common/endocare src/main/endocare src/preload/endocare.ts src/renderer/endocare script/endocare
+
+      - name: Tests
+        run: yarn vitest run src/common/endocare src/main/endocare src/renderer/endocare
+
+      - name: Build and static rules
+        run: |
+          yarn electron-vite build -c endocare.vite.config.ts
+          node script/endocare/check.ts
+
+      - name: Audit and SBOM
+        run: |
+          # The audit fails on build tools too, so sbom.ts judges only what ships. No output at all means it did not run.
+          yarn npm audit --all --recursive --json > "$RUNNER_TEMP/audit.json" || [ -s "$RUNNER_TEMP/audit.json" ]
+          cat "$RUNNER_TEMP/audit.json"
+          node script/endocare/sbom.ts --audit "$(cygpath -m "$RUNNER_TEMP/audit.json")"
+
+      - name: Secrets
+        run: |
+          cd "$RUNNER_TEMP"
+          curl -sSfLO https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_windows_x64.zip
+          echo "d29144deff3a68aa93ced33dddf84b7fdc26070add4aa0f4513094c8332afc4e *gitleaks_8.30.1_windows_x64.zip" | sha256sum -c -
+          unzip -q gitleaks_8.30.1_windows_x64.zip gitleaks.exe
+          cd "$GITHUB_WORKSPACE"
+          for path in src/common/endocare src/main/endocare src/preload/endocare.ts src/renderer/endocare script/endocare security; do
+            "$RUNNER_TEMP/gitleaks.exe" dir "$path" --no-banner --redact
+          done

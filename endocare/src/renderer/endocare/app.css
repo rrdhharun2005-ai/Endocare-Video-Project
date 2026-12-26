@@ -1,0 +1,20 @@
+.shell { display: grid; grid-template-columns: 216px minmax(0, 1fr); height: 100%; }
+.sidebar { display: flex; flex-direction: column; padding: 0 10px 14px; background: var(--side); border-right: 1px solid var(--line); }
+.sidebar .brand { display: flex; align-items: center; gap: 8px; height: var(--bar); margin-bottom: 8px; padding: 0 10px; font: var(--text-heading); -webkit-app-region: drag; }
+.sidebar nav { display: grid; gap: 2px; }
+.nav-item { display: flex; align-items: center; gap: 10px; width: 100%; height: 32px; padding: 0 10px; border: 0; border-radius: var(--radius); background: transparent; color: var(--secondary); text-align: left; transition: background var(--quick) var(--ease), color var(--quick) var(--ease); }
+.nav-item svg { width: 16px; height: 16px; stroke-width: 1.75; }
+.nav-item:hover { background: var(--hover); color: var(--ink); }
+.nav-item[aria-current='page'] { background: var(--selected); color: var(--ink); font-weight: 500; }
+.sidebar .foot { display: grid; gap: 2px; margin-top: auto; padding: 0 10px; color: var(--tertiary); font: var(--text-small); }
+.nav-live { display: flex; align-items: center; gap: 10px; width: 100%; height: 32px; margin-bottom: 8px; padding: 0 13px; border: 0; border-radius: var(--radius); background: transparent; color: var(--live); font: var(--text-label); text-align: left; }
+.nav-live:hover { background: var(--hover); }
+.live-dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--live); animation: breathe 2.4s ease-in-out infinite; }
+@keyframes breathe { 50% { opacity: 0.35; } }
+.main { min-width: 0; height: 100%; overflow: hidden; }
+
+/* A page: a draggable strip that leaves room for the window buttons, then the content. */
+.page { display: grid; grid-template-rows: var(--bar) auto minmax(0, 1fr); height: 100%; }
+.page-drag { -webkit-app-region: drag; }
+.page-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 4px 32px 20px; }
+.page-body { min-height: 0; overflow: auto; padding: 0 32px 32px; }

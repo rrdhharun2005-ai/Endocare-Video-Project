@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Licences and patient data</title>
+<meta name="claude:search" content="What open source licences, FFmpeg builds, H.264 patents, India's DPDP Act, medical device rules and record retention allow for a hospital video recording and trimming tool, as of 26 December 2026. Covers patient folders, the trash, report stills and the engineering rules.">
+<meta name="author" content="Ritesh Roshan">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#fff,#0e0e10);--ink:light-dark(#0b0b0c,#f2f2f3);--mute:light-dark(#5c5c63,#a6a6ae);--line:light-dark(#e3e3e6,#2b2b30);--acc:#e5484d}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Google Sans",system-ui,sans-serif}
+main{max-width:780px;margin:0 auto;padding:56px 20px 80px}
+h1{font-size:clamp(32px,6vw,46px);font-weight:600;line-height:1.1;letter-spacing:-.02em;margin:0 0 16px}
+h2{font-size:23px;font-weight:600;line-height:1.3;margin:56px 0 12px}
+p{margin:0 0 14px}
+a{color:inherit;text-underline-offset:3px;text-decoration-color:var(--mute)}
+code{font:14px ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
+.lead{font-size:18px;color:var(--mute);max-width:62ch}
+figure{margin:32px 0 12px}
+figure svg{max-width:460px;margin:0 auto}
+svg{display:block;width:100%;height:auto;font-family:"Google Sans",system-ui,sans-serif}
+.wrap{overflow-x:auto;margin:0 0 14px}
+table{border-collapse:collapse;width:100%;min-width:620px;font-size:14px;line-height:1.45}
+th,td{text-align:left;vertical-align:top;padding:10px 14px 10px 0;border-bottom:1px solid var(--line)}
+th{font-weight:600}
+ul,ol{padding-left:22px;margin:0 0 14px}
+li{margin:0 0 8px}
+.small{font-size:14px;color:var(--mute)}
+.key{color:var(--acc);font-weight:600}
+</style>
+</head>
+<body>
+<main>
+<h1>Trim freely. Never touch the original.</h1>
+<p class="lead">EndoCare can be built from free software and record straight from the capture card. Keep each recording untouched, treat a trim as a note that can be undone, and name folders by number.</p>
+<figure><svg viewBox="0 0 360 396" role="img" aria-label="The capture card is recorded into an original file that is never changed. Trimmed parts are entries shown in a trash and can be restored. Export makes a new copy."><g fill="currentColor" text-anchor="middle"><text x="180" y="18" font-size="13" opacity=".7">capture card, one way</text><path d="M180 28V50M174 41l6 9 6-9" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".6"/><rect x="20" y="52" width="320" height="100" rx="12" fill="none" stroke="#e5484d" stroke-width="3"/><text x="180" y="82" font-size="18" font-weight="600">Original recording</text><rect x="52" y="96" width="200" height="12" rx="3" opacity=".28"/><rect x="252" y="96" width="56" height="12" rx="3" fill="#e5484d"/><text x="180" y="134" font-size="13" opacity=".7">folder named by number; never rewritten</text><path d="M180 154V190M174 181l6 9 6-9" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".6"/><rect x="20" y="192" width="320" height="72" rx="12" fill="none" stroke="currentColor" opacity=".45" stroke-width="1.5"/><text x="180" y="222" font-size="16" font-weight="600">Edit list, shown as trash</text><text x="180" y="244" font-size="13" opacity=".7">a person confirms; restore any time</text><path d="M180 266V312M174 303l6 9 6-9" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".6"/><rect x="20" y="314" width="320" height="72" rx="12" fill="none" stroke="currentColor" opacity=".45" stroke-width="1.5"/><text x="180" y="344" font-size="16" font-weight="600">Export or still</text><text x="180" y="366" font-size="13" opacity=".7">a new file; the original is unchanged</text></g></svg></figure>
+<p class="small">A developer's reading, not legal advice. It assumes the hospital is in India, which nobody has confirmed.</p>
+
+<h2>Name folders by number and show the name on screen</h2>
+<p>Use a record ID or the hospital number plus date, such as <code>records/7F3K9Q/2026-12-26_ch1_01.mp4</code>. Names leak through file paths, logs, backups and attachments, and two patients can share one. The <a href="https://www.meity.gov.in/static/uploads/2025/11/53450e6e5dc0bfa85ebd78686cadad39.pdf">DPDP Rules</a> list masking and tokens as security measures (rule 6). A number is still identifying (<a href="https://www.nrces.in/download/files/pdf/EMR-EHR_Standards_for_India_as_notified_by_MOHFW_2016_0.pdf">EHR Standards</a>), so protect the folder anyway.</p>
+<p>The doctor asked for patient name tags on the trash. Show the name and number on each trash item inside the app.</p>
+
+<h2>The trash hides footage and nobody casually empties it</h2>
+<p>A trashed part is an entry pointing into the original, so restoring it is just removing the entry. Keep it as long as the recording: at least a year once the DPDP duties apply, and far longer under medical record rules. No "Empty trash" button and no automatic expiry.</p>
+<p>Deletion should follow a written retention schedule, run by a role the hospital names, with a second approver, a log entry and a block for legal cases. That arrangement is a recommendation; no rule on trimmed footage was found.</p>
+<div class="wrap"><table><tr><th>Source</th><th>How long</th><th>Weight</th></tr><tr><td><a href="https://www.ima-india.org/ima/archive-page-details.php?pid=483">DGHS letter, 1968</a></td><td>Inpatient 10 years, outpatient 5, medico-legal registers 10</td><td>Guideline</td></tr><tr><td><a href="https://www.ima-india.org/ima/archive-page-details.php?pid=483">MCI Regulation 1.3.1, 2002</a></td><td>Inpatient records 3 years</td><td>Binds doctors; a minimum</td></tr><tr><td><a href="https://www.nrces.in/download/files/pdf/EMR-EHR_Standards_for_India_as_notified_by_MOHFW_2016_0.pdf">EHR Standards, 2016</a></td><td>Not destroyed during the patient's lifetime</td><td>Standard, not statute</td></tr><tr><td><a href="https://www.meity.gov.in/static/uploads/2025/11/53450e6e5dc0bfa85ebd78686cadad39.pdf">DPDP rules 6 and 8(3)</a></td><td>Data and logs at least 1 year</td><td>Law from May 2027</td></tr></table></div>
+<p>Erasure also cuts the other way: the <a href="https://www.meity.gov.in/static/uploads/2024/06/2bf1f0e9f04e6fb4f8fef35e82c42aa5.pdf">DPDP Act</a> (s.8(7)) will require it once the purpose ends, unless a law requires keeping. Get the hospital's period in writing.</p>
+
+<h2>A still in a report is part of the record</h2>
+<p>Store each one with its source video, time, author and patient ID, and keep it as long as the report. Confirm the patient before recording, because a mislabelled still is a clinical error. The patient's own report keeps the name; teaching or publication needs a de-identified copy. No automatic enhancement, measurement or labelling of findings.</p>
+
+<h2>Recording from the card is probably still not a medical device</h2>
+<p>CDSCO's <a href="https://cdsco.gov.in/opencms/export/sites/CDSCO_WEB/Pdf-documents/Guidance-document-on-Medical-Device-Software-under-MDR-2017.pdf">software guidance</a> leaves out software that does "transfer, storage, archive data, convert, format, communication, simple search, compression". A one-way tap that records does not control the endoscope. Trimming is not named, and the document says it is not for legal use, so this is a reading and not a ruling.</p>
+<p><span class="key">Do not let EndoCare become the screen the procedure is done from.</span> The guidance names real-time patient monitoring as a function that may make software a device. Picking important moments, detecting findings, measuring or enhancing would too. Auto trimming idle time probably would not, if a person confirms.</p>
+<p>Before connecting anything in the theatre, ask the biomedical engineer about electrical safety. That was not researched.</p>
+
+<h2>Internal use costs nothing; handing over a copy brings duties</h2>
+<p>Private internal use of GPL code does not require releasing source (<a href="https://www.gnu.org/licenses/gpl-faq.html#InternalDistribution">GNU's FAQ</a>). If you are an outside developer and give the hospital a copy, that is distribution: you owe the hospital the source, though not the world.</p>
+<div class="wrap"><table><tr><th>Licence</th><th>Give a copy to a hospital</th><th>Sell it closed-source</th><th>Offer it over a network</th></tr><tr><td><a href="https://raw.githubusercontent.com/opencut-app/opencut/main/LICENSE">MIT</a></td><td>Keep the notice</td><td>Yes</td><td>Nothing extra</td></tr><tr><td><a href="https://www.apache.org/licenses/LICENSE-2.0">Apache-2.0</a></td><td>Licence, NOTICE file, mark changed files (s.4)</td><td>Yes</td><td>Nothing extra</td></tr><tr><td><a href="https://www.mozilla.org/en-US/MPL/2.0/">MPL-2.0</a></td><td>Source of the MPL files, including your edits (s.3.2)</td><td>Yes; your own files stay closed (s.3.3)</td><td>Nothing extra</td></tr><tr><td><a href="https://www.gnu.org/licenses/old-licenses/lgpl-2.1.html">LGPL 2.1</a></td><td>Library source and notice; library must be swappable (s.6)</td><td>Yes; allow reverse engineering for debugging</td><td>Nothing extra</td></tr><tr><td><a href="https://www.gnu.org/licenses/old-licenses/gpl-2.0.html">GPLv2</a></td><td>Full source, or a written offer for 3 years (s.3)</td><td>No; charging is fine, closing is not</td><td>Nothing extra</td></tr><tr><td><a href="https://www.gnu.org/licenses/gpl-3.0.html">GPLv3</a></td><td>Full source (s.6)</td><td>No</td><td>Network use alone is not handing over a copy (s.0)</td></tr><tr><td><a href="https://www.gnu.org/licenses/agpl-3.0.html">AGPLv3</a></td><td>As GPLv3</td><td>No</td><td>If you modified it, offer remote users the source (s.13)</td></tr></table></div>
+<p>Licence files read: <a href="https://github.com/mifi/lossless-cut/blob/master/LICENSE">LosslessCut</a> is GPL-2.0 only. <a href="https://github.com/mltframework/shotcut/blob/master/COPYING">Shotcut</a> and <a href="https://github.com/KDE/kdenlive/blob/master/COPYING">Kdenlive</a> are GPLv3. <a href="https://github.com/Vanilagy/mediabunny/blob/main/LICENSE">Mediabunny</a> is MPL-2.0. <a href="https://github.com/opencut-app/opencut/blob/main/LICENSE">OpenCut</a> is MIT and is being rewritten.</p>
+
+<h2>Ship an LGPL FFmpeg, and do not bundle x264</h2>
+<p>FFmpeg is LGPL until built with <code>--enable-gpl</code>, which x264 needs (<a href="https://github.com/FFmpeg/FFmpeg/blob/master/LICENSE.md">LICENSE.md</a>). The build on the development PC is GPLv3. <a href="https://github.com/BtbN/FFmpeg-Builds">BtbN</a> publishes <code>lgpl</code> builds. Run it as a separate <code>ffmpeg.exe</code>, which ordinarily keeps your code apart (<a href="https://www.gnu.org/licenses/gpl-faq.html#GPLPlugins">FAQ</a>), and supply that binary's source (<a href="https://ffmpeg.org/legal.html">checklist</a>).</p>
+<p>Trimming with <code>-c copy</code> needs no encoder. Recording from the card does, unless the card already delivers compressed video.</p>
+<div class="wrap"><table><tr><th>H.264 encoder</th><th>Free to ship?</th><th>Patents</th></tr><tr><td>Media Foundation</td><td>Already part of Windows</td><td>Unconfirmed</td></tr><tr><td>NVENC, Quick Sync</td><td>Yes, needs that hardware</td><td>Unconfirmed</td></tr><tr><td><a href="https://www.openh264.org/BINARY_LICENSE.txt">OpenH264</a></td><td>Yes, BSD</td><td>Cisco pays only for its own binary, downloaded separately by the user</td></tr><tr><td>x264</td><td>Only under GPL</td><td>Not covered</td></tr></table></div>
+<p>H.264 patents are still live. <a href="https://www.via-la.com/licensing-programs/avc-h-264/">Via LA</a> charges nothing for the first 100,000 units a year, and its <a href="https://via-la.com/wp-content/uploads/2025/09/avcweb.pdf">terms</a> cover unpaid internal business use. Selling the product or charging for video is a lawyer's question.</p>
+
+<h2>The main data protection duties start on 13 May 2027</h2>
+<svg viewBox="0 0 360 96" role="img" aria-label="Rules notified November 2025, today December 2026, main duties May 2027." style="max-width:620px;margin:8px 0 16px"><path d="M20 48H340" stroke="currentColor" opacity=".35" stroke-width="2"/><circle cx="20" cy="48" r="5" fill="currentColor"/><circle cx="250" cy="48" r="5" fill="currentColor"/><circle cx="340" cy="48" r="8" fill="#e5484d"/><g fill="currentColor" font-size="13"><text x="14" y="28">Nov 2025</text><text x="14" y="76" opacity=".7">Rules notified</text><text x="250" y="28" text-anchor="middle">Today</text><text x="346" y="76" text-anchor="end" font-weight="600">Duties apply, May 2027</text></g></svg>
+<p>Today the <a href="https://www.meity.gov.in/static/uploads/2025/11/53450e6e5dc0bfa85ebd78686cadad39.pdf">DPDP</a> security and breach duties are not yet in force. Older rules are: the <a href="https://www.wipo.int/wipolex/en/legislation/details/15063">SPDI Rules 2011</a> treat medical records as sensitive data, and <a href="https://www.cert-in.org.in/PDF/CERT-In_Directions_70B_28.04.2022.pdf">CERT-In</a> requires incident reports within 6 hours and logs kept 180 days. Whether they cover this hospital depends on what kind of body it is.</p>
+<p>From May 2027 expect encryption, access control and logs, backups, and breach notice to patients and the Board, with security penalties up to Rs 250 crore. Build to this now.</p>
+
+<h2>The rules to build by</h2>
+<ol>
+<li>Never rewrite a finished recording: hash it and make it read-only.</li>
+<li>Folder and file names carry an ID, never a name.</li>
+<li>Store edits as entries: source, in and out points, who, when.</li>
+<li>Auto trim suggests; a named person decides. The default keeps everything.</li>
+<li>Trash restores in one click and has no empty button.</li>
+<li>Append-only log of record, open, edit, restore, export and purge, kept at least a year.</li>
+<li>One login per person, automatic lock, encrypted disk and backups.</li>
+<li>No cloud upload, telemetry or online AI.</li>
+<li>Expect names burned into frames. Shared copies need a mask, a clean filename, no sound and a human check.</li>
+<li>Capture one way; show recording, no-signal and low-disk warnings; write in segments with a keyframe about every second.</li>
+<li>Test with synthetic video and invented names. Patient files stay in the hospital.</li>
+</ol>
+
+<h2>What we still don't know</h2>
+<ul>
+<li>Are you the hospital's employee, contractor or vendor, and will the app go anywhere else?</li>
+<li>How long does this hospital keep video, and who may approve deleting it?</li>
+<li>Is the hospital government, trust or private, and in which state?</li>
+<li>What consent covers recording and teaching use?</li>
+<li>What do the monitors burn into the picture, and is sound recorded?</li>
+<li>If sold: a regulatory opinion and an H.264 patent review.</li>
+</ul>
+<p class="small">Not checked at first hand: the e-Gazette for section start dates (<a href="https://dpdprules.org/act/3">secondary account</a>) and late amendments; whether NMC's 2023 conduct rules are still on hold.</p>
+</main>
+</body>
+</html>

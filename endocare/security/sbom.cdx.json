@@ -1,0 +1,373 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.6",
+  "version": 1,
+  "metadata": {
+    "component": {
+      "type": "application",
+      "name": "EndoCare",
+      "version": "3.70.3",
+      "licenses": [
+        {
+          "expression": "GPL-2.0-only"
+        }
+      ]
+    }
+  },
+  "components": [
+    {
+      "type": "library",
+      "name": "zod",
+      "version": "4.6.6",
+      "purl": "pkg:npm/zod@4.6.6",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "properties": [
+        {
+          "name": "yarn:checksum",
+          "value": "10/ce628fb33400b531f48b63ad1bd9b5ab95ec3ac60d4e8025892d90af9ca5d03b168aaaf74071928345ad1b1bcd735a7d5cf33230ece7de885240bb0f2b7bb492"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "react",
+      "version": "19.2.6",
+      "purl": "pkg:npm/react@19.2.6",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "properties": [
+        {
+          "name": "yarn:checksum",
+          "value": "10/205f0db93bd6c6485f94471d1c3437ae1d410f322297c76186fe4f658f88a6786bb0805e3cf8f330f24d1daa923b6b610ec63960d2461e9201bca64ca8361db9"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "react-icons",
+      "version": "5.6.0",
+      "purl": "pkg:npm/react-icons@5.6.0",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "properties": [
+        {
+          "name": "yarn:checksum",
+          "value": "10/571ac91977003695934c7e02bcfebec692f3f97191f7a9e77004bf4d44b859dc4265fed0200ddb45365c00e4c7b414d69eccb5707508b9beb5ef2df2093318eb"
+        },
+        {
+          "name": "endocare:note",
+          "value": "Only the Lucide icons are used (ISC)."
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "react-dom",
+      "version": "19.2.6",
+      "purl": "pkg:npm/react-dom@19.2.6",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "properties": [
+        {
+          "name": "yarn:checksum",
+          "value": "10/695122e37dec3460311231ff1f9a96368d74457d4ccf60010eaebc08c3e1c47b054c9267b40d98c689ae99d0c29a340acacfd405016a954a4f11613146191e68"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "scheduler",
+      "version": "0.27.0",
+      "purl": "pkg:npm/scheduler@0.27.0",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "properties": [
+        {
+          "name": "yarn:checksum",
+          "value": "10/eab3c3a8373195173e59c147224fc30dabe6dd453f248f5e610e8458512a5a2ee3a06465dc400ebfe6d35c9f5b7f3bb6b2e41c88c86fd177c25a73e7286a1e06"
+        }
+      ]
+    },
+    {
+      "type": "framework",
+      "name": "electron",
+      "version": "45.8.2",
+      "purl": "pkg:npm/electron@45.8.2",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "995589212d0daceb6e37e828dcc565765c343aba9bf2b7acbc4f912c8b1be3b3"
+        }
+      ],
+      "properties": [
+        {
+          "name": "endocare:note",
+          "value": "Hash of electron-v45.8.2-win32-x64.zip. Carries Chromium and Node.js, whose notices are in LICENSES.chromium.html and must ship with it."
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "avcodec-63.dll",
+      "version": "n9.1-34-g0cad0744d7-20261213",
+      "licenses": [
+        {
+          "expression": "GPL-3.0-or-later"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "a632b56dd9554c0820562cdda7cf128da7d5716edae981b4ca20ac70e8062cd0"
+        }
+      ],
+      "properties": [
+        {
+          "name": "endocare:note",
+          "value": "FFmpeg runs as a separate program. Its licence text and source offer must ship with it."
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "avdevice-63.dll",
+      "version": "n9.1-34-g0cad0744d7-20261213",
+      "licenses": [
+        {
+          "expression": "GPL-3.0-or-later"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "e01bb6e9a21bca6f3e981d4faaee95b3fd7371b801b0630b1ef1cf8bc3051034"
+        }
+      ],
+      "properties": [
+        {
+          "name": "endocare:note",
+          "value": "FFmpeg runs as a separate program. Its licence text and source offer must ship with it."
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "avfilter-12.dll",
+      "version": "n9.1-34-g0cad0744d7-20261213",
+      "licenses": [
+        {
+          "expression": "GPL-3.0-or-later"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "0628eb094495feb836679f557f7b08bd82b111603eaee7835825e9b9b40cedd3"
+        }
+      ],
+      "properties": [
+        {
+          "name": "endocare:note",
+          "value": "FFmpeg runs as a separate program. Its licence text and source offer must ship with it."
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "avformat-63.dll",
+      "version": "n9.1-34-g0cad0744d7-20261213",
+      "licenses": [
+        {
+          "expression": "GPL-3.0-or-later"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "d87e8e8fd3f3eb39afd7df814b2634127c02b080eb5934a4d7367b3903559264"
+        }
+      ],
+      "properties": [
+        {
+          "name": "endocare:note",
+          "value": "FFmpeg runs as a separate program. Its licence text and source offer must ship with it."
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "avutil-61.dll",
+      "version": "n9.1-34-g0cad0744d7-20261213",
+      "licenses": [
+        {
+          "expression": "GPL-3.0-or-later"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "bf2fa056116b2a5bc285f52ccfe162b910de4c4b3684ec5f9439a3392c323e04"
+        }
+      ],
+      "properties": [
+        {
+          "name": "endocare:note",
+          "value": "FFmpeg runs as a separate program. Its licence text and source offer must ship with it."
+        }
+      ]
+    },
+    {
+      "type": "application",
+      "name": "ffmpeg.exe",
+      "version": "n9.1-34-g0cad0744d7-20261213",
+      "licenses": [
+        {
+          "expression": "GPL-3.0-or-later"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "7226349a80a7a279f0ce4ad431e2f5a0f68a197ae375dc570283de8c1334a0be"
+        }
+      ],
+      "properties": [
+        {
+          "name": "endocare:note",
+          "value": "FFmpeg runs as a separate program. Its licence text and source offer must ship with it."
+        }
+      ]
+    },
+    {
+      "type": "application",
+      "name": "ffprobe.exe",
+      "version": "n9.1-34-g0cad0744d7-20261213",
+      "licenses": [
+        {
+          "expression": "GPL-3.0-or-later"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "d7c590e59f9d3e896fa53aed8af0868d4f07e708b9f2e01e1c9c2a5136f434ad"
+        }
+      ],
+      "properties": [
+        {
+          "name": "endocare:note",
+          "value": "FFmpeg runs as a separate program. Its licence text and source offer must ship with it."
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "swresample-7.dll",
+      "version": "n9.1-34-g0cad0744d7-20261213",
+      "licenses": [
+        {
+          "expression": "GPL-3.0-or-later"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "416ff4248c632efae40dbe487dbdb8b52e650cb5333f06f463956cdcb9d910c6"
+        }
+      ],
+      "properties": [
+        {
+          "name": "endocare:note",
+          "value": "FFmpeg runs as a separate program. Its licence text and source offer must ship with it."
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "swscale-10.dll",
+      "version": "n9.1-34-g0cad0744d7-20261213",
+      "licenses": [
+        {
+          "expression": "GPL-3.0-or-later"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "542fd648715429637a424ce9bbfe2f6ee32f502e9d01214ee384d35e2ec94bbd"
+        }
+      ],
+      "properties": [
+        {
+          "name": "endocare:note",
+          "value": "FFmpeg runs as a separate program. Its licence text and source offer must ship with it."
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "GoogleSans-Medium.ttf",
+      "version": "14.000",
+      "licenses": [
+        {
+          "expression": "OFL-1.1"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "df9d9bb754b1ed22b0ad918ea854ceadc897a68d74e2f41a9100483412f85d24"
+        }
+      ],
+      "properties": [
+        {
+          "name": "endocare:note",
+          "value": "OFL.txt is beside the font."
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "GoogleSans-Regular.ttf",
+      "version": "14.000",
+      "licenses": [
+        {
+          "expression": "OFL-1.1"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "e7db7ff49f93777071bb8c9b11c1abe6ea596a1705b5082ad19e2ea92f68a90f"
+        }
+      ],
+      "properties": [
+        {
+          "name": "endocare:note",
+          "value": "OFL.txt is beside the font."
+        }
+      ]
+    }
+  ]
+}
