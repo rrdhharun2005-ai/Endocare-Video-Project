@@ -22,7 +22,7 @@ function busy(on: boolean) {
   }
 }
 
-async function show() {
+export async function show() {
   if (globalThis.location.hash === '#workspace') {
     busy(true);
     try {
@@ -55,5 +55,3 @@ for (const link of document.querySelectorAll('.enter')) {
 }
 globalThis.addEventListener('hashchange', show);
 show();
-
-export {};
