@@ -3,9 +3,9 @@ const viewport = document.querySelector<HTMLMetaElement>('meta[name="viewport"]'
 let workspace: Promise<unknown> | null = null;
 
 async function open() {
-  const { addSampleCases, bridge } = await import('./bridge.ts');
+  const { bridge, start } = await import('./bridge.ts');
   Object.assign(globalThis, { endocare: bridge });
-  await addSampleCases();
+  await start();
   await import('../renderer/endocare/main.tsx');
 }
 

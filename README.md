@@ -10,6 +10,17 @@ It is a working demo with made-up patients. It has never been connected to a rea
 
 The real screens over sample videos. Nothing is uploaded and a reload starts afresh. Export, file checks and real capture devices need the installed app.
 
+**https://endocare-omega.vercel.app/** is the same demo with saving. Case details go to a Neon Postgres database through one Vercel Function, and videos you add stay in your browser. It has no staff login: a cookie ties each browser to its own cases. Use made-up patients only.
+
+To deploy it again, sign in with `vercel login`, link the folder with `vercel link`, then in `endocare`:
+
+```bash
+SITE_URL=https://endocare-omega.vercel.app/ node script/endocare/buildVercel.ts
+vercel deploy --prebuilt --prod
+```
+
+The schema is in [endocare/db](endocare/db). [migrate.ts](endocare/script/endocare/migrate.ts) applies it, and `src/server/api.test.ts` tests the API against a throwaway Neon branch.
+
 ## Install it with one line
 
 On 64-bit Windows 10 or 11, open PowerShell and paste:

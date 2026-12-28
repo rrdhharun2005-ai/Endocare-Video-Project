@@ -1,5 +1,6 @@
 // window.endocare for the browser demo. The screens are the app's own; only this file differs.
-// Everything lives in memory and nothing is uploaded, so a reload starts afresh.
+// With an API (see saves.ts) case details are saved online and videos stay in this browser.
+// Without one everything lives in memory and a reload starts afresh.
 import { argumentSchemas } from '../common/endocare/schemas.ts';
 import { activeCuts, caseDuration } from '../common/endocare/timeline.ts';
 import type { AuditEntry, CaseFile, Channel, EndoCareApi, EndoCareBridge, EndoCareEvents, PickResult, RecordingStatus, Settings, Track } from '../common/endocare/types.ts';
@@ -8,7 +9,9 @@ import endoscopy from './media/endoscopy.mp4';
 import room from './media/room.mp4';
 import ultrasound from './media/ultrasound.mp4';
 import vitals from './media/vitals.mp4';
+import { isNewWorkspace, isSaved, loadWorkspace, saveCase, saveDepartments, saves } from './saves.ts';
 import { media } from './types.ts';
+import { findVideo, keepVideo } from './videos.ts';
 
 const samples = [endoscopy, ultrasound, vitals, room];
 const who = 'Browser demo';
@@ -18,7 +21,7 @@ const wait = (ms: number) => new Promise((resolve) => { setTimeout(resolve, ms);
 const appOnly = (what: string) => new Error(`${what} works in the installed app, not in this browser demo.`);
 
 const settings: Settings = {
-  storageRoot: 'Browser demo, nothing is saved',
+  storageRoot: saves ? 'Case details are saved online. Videos stay in this browser' : 'Browser demo, nothing is saved',
   departments: [{ id: newId(), name: 'Endoscopy', channels: ['Endoscopy', 'Ultrasound', 'Vitals', 'Room'].map((name, i) => ({ id: newId(), name, device: `simulated:${i + 1}` })) }],
   idle: { minSeconds: 20, marginSeconds: 5 },
 };
@@ -47,13 +50,44 @@ function find<T extends { id: string }>(items: T[], id: string) {
   return item;
 }
 
-function change(caseId: string, action: string, edit: (draft: CaseFile) => void) {
+const samplesOf = (file: CaseFile) => Object.fromEntries(file.tracks.flatMap(({ id }) => {
+  const sample = samples.indexOf(media.get(`${file.id}/track/${id}`) ?? '');
+  return sample === -1 ? [] : [[id, sample]];
+}));
+
+let last: Promise<unknown> = Promise.resolve();
+
+/** One change at a time, so each starts from the one before it. */
+function inTurn<T>(work: () => Promise<T>) {
+  const next = last.then(work);
+  last = next.catch(() => null);
+  return next;
+}
+
+/** The first change makes the workspace and saves the sample cases with it. Visitors who only look leave nothing behind. */
+async function saveFirst() {
+  if (isNewWorkspace()) await saveDepartments(settings.departments);
+  for (const file of cases.values()) {
+    if (!isSaved(file.id)) await saveCase(file, 'case.create', samplesOf(file)); // eslint-disable-line no-await-in-loop
+  }
+}
+
+/** Saved before it is shown, so what is on screen is what was kept. */
+async function keep(file: CaseFile, action: string) {
+  if (saves) {
+    await saveFirst();
+    await saveCase(file, action, samplesOf(file));
+  }
+  cases.set(file.id, file);
+  log(action, file.id);
+  return structuredClone(file);
+}
+
+const change = (caseId: string, action: string, edit: (draft: CaseFile) => void) => inTurn(async () => {
   const draft = structuredClone(open(caseId));
   edit(draft);
-  cases.set(caseId, draft);
-  log(action, caseId);
-  return structuredClone(draft);
-}
+  return keep(draft, action);
+});
 
 async function load(url: string, t: number) {
   const video = document.createElement('video');
@@ -79,22 +113,37 @@ function jpeg(video: HTMLVideoElement, width: number) {
   });
 }
 
+/** Every case that plays a demo video shows the same first picture, so each is drawn once. */
+const samplePosters = new Map<string, Promise<string>>();
+
+async function poster(url: string, duration: number) {
+  const draw = async (t: number) => URL.createObjectURL(await jpeg(await load(url, t), 480));
+  if (!samples.includes(url)) return draw(duration * 0.1);
+  const drawn = samplePosters.get(url) ?? draw(9);
+  samplePosters.set(url, drawn);
+  return drawn;
+}
+
 async function addTrack(caseId: string, channel: Channel, url: string, source: Track['source'], size: { duration: number, width: number, height: number, bytes: number }): Promise<Track> {
   const id = newId();
   media.set(`${caseId}/track/${id}`, url);
-  media.set(`${caseId}/poster/${id}`, URL.createObjectURL(await jpeg(await load(url, size.duration * 0.1), 480)));
-  return { id, channelId: channel.id, channelName: channel.name, file: `${channel.name}.mp4`, playbackFile: null, offset: 0, fps: 30, codec: 'h264', sha256: '0'.repeat(64), source, ...size };
+  media.set(`${caseId}/poster/${id}`, await poster(url, size.duration));
+  return { id, channelId: channel.id, channelName: channel.name, file: `track-${id}.mp4`, playbackFile: null, offset: 0, fps: 30, codec: 'h264', sha256: '0'.repeat(64), source, ...size };
 }
 
 const sampleSize = (duration: number) => ({ duration, width: 640, height: 360, bytes: 0 });
+
+async function drawStill(caseId: string, stillId: string, track: Track, t: number) {
+  const video = await load(media.get(`${caseId}/track/${track.id}`) ?? '', t - track.offset);
+  media.set(`${caseId}/still/${stillId}`, URL.createObjectURL(await jpeg(video, video.videoWidth)));
+}
 
 async function takeStills(caseId: string, t: number, trackIds: string[]) {
   const tracks = open(caseId).tracks.filter((track) => trackIds.includes(track.id) && t >= track.offset && t < track.offset + track.duration);
   if (tracks.length === 0) throw new Error('No channel has a picture at this moment.');
   const stills = await Promise.all(tracks.map(async (track) => {
     const id = newId();
-    const video = await load(media.get(`${caseId}/track/${track.id}`) ?? '', t - track.offset);
-    media.set(`${caseId}/still/${id}`, URL.createObjectURL(await jpeg(video, video.videoWidth)));
+    await drawStill(caseId, id, track, t);
     return { id, trackId: track.id, t, file: `still-${id}.jpg`, createdAt: now(), removedAt: null };
   }));
   return change(caseId, 'still.take', (draft) => { draft.stills.push(...stills); });
@@ -131,14 +180,20 @@ async function showPreview(channelId: string, video: HTMLVideoElement) {
 }
 
 const api: EndoCareApi = {
-  getInfo: async () => ({ version: 'demo', operator: 'Browser demo, nothing is saved', ffmpeg: 'ready', freeBytes: (await navigator.storage.estimate()).quota ?? 0, recordingCaseId: recording?.status.caseId ?? null }),
+  getInfo: async () => ({ version: 'demo', operator: saves ? 'Demo, made-up patients only' : 'Browser demo, nothing is saved', ffmpeg: 'ready', freeBytes: (await navigator.storage.estimate()).quota ?? 0, recordingCaseId: recording?.status.caseId ?? null }),
   getSettings: async () => structuredClone(settings),
   saveDepartments: async (departments) => {
     if (recording != null) throw new Error('Stop the recording before changing channels.');
-    settings.departments = departments;
-    log('settings.departments', null);
-    emit('settings', structuredClone(settings));
-    return structuredClone(settings);
+    return inTurn(async () => {
+      if (saves) {
+        await saveFirst();
+        await saveDepartments(departments);
+      }
+      settings.departments = departments;
+      log('settings.departments', null);
+      emit('settings', structuredClone(settings));
+      return structuredClone(settings);
+    });
   },
   chooseStorageRoot: async () => { throw appOnly('Choosing a folder'); },
 
@@ -159,9 +214,7 @@ const api: EndoCareApi = {
   createCase: async ({ patient, departmentId, procedure, doctor }) => {
     const { id, name } = find(settings.departments, departmentId);
     const file: CaseFile = { version: 1, id: newId(), patient, department: { id, name }, procedure, doctor, createdAt: now(), tracks: [], cuts: [], stills: [], exports: [], idle: { status: 'unchecked', in: null, out: null, reason: null } };
-    cases.set(file.id, file);
-    log('case.create', file.id);
-    return structuredClone(file);
+    return inTurn(() => keep(file, 'case.create'));
   },
   getCase: async (caseId) => structuredClone(open(caseId)),
   updatePatient: async (caseId, details) => change(caseId, 'case.edit', (draft) => { Object.assign(draft, details); }),
@@ -177,7 +230,10 @@ const api: EndoCareApi = {
       const { file, ...size } = chosen;
       emit('progress', { jobId, kind: 'import', fraction: i / files.length, label: file.name });
       // eslint-disable-next-line no-await-in-loop
-      tracks.push(await addTrack(caseId, find(channels, channelId), URL.createObjectURL(file), 'imported', { ...size, bytes: file.size }));
+      const track = await addTrack(caseId, find(channels, channelId), URL.createObjectURL(file), 'imported', { ...size, bytes: file.size });
+      // eslint-disable-next-line no-await-in-loop
+      if (saves) await keepVideo(track.id, file);
+      tracks.push(track);
     }
     return change(caseId, 'video.import', (draft) => { draft.tracks.push(...tracks); });
   },
@@ -256,7 +312,7 @@ const api: EndoCareApi = {
     stop();
     recording = null;
     const tracks = await Promise.all(channels.map((channel, i) => addTrack(caseId, channel, samples[i % samples.length]!, 'recorded', sampleSize(duration))));
-    change(caseId, 'record.stop', (draft) => { draft.tracks.push(...tracks); });
+    await change(caseId, 'record.stop', (draft) => { draft.tracks.push(...tracks); });
     for (const t of marks) await takeStills(caseId, Math.min(t, duration - 0.1), tracks.map(({ id }) => id)); // eslint-disable-line no-await-in-loop
     await wait(300);
     emit('recording', null);
@@ -282,14 +338,44 @@ export const bridge: EndoCareBridge = {
   },
 };
 
-export async function addSampleCases() {
-  const [department] = settings.departments;
-  const details = { departmentId: department!.id };
-  await api.createCase({ ...details, patient: { hospitalNumber: 'DEMO-1002', name: 'Ravi Kumar', age: 61, sex: 'M' }, procedure: 'Upper GI endoscopy', doctor: 'Dr Iyer' });
-  const { id } = await api.createCase({ ...details, patient: { hospitalNumber: 'DEMO-1001', name: 'Asha Rao', age: 54, sex: 'F' }, procedure: 'Colonoscopy', doctor: 'Dr Mehta' });
-  const tracks = await Promise.all(department!.channels.map((channel, i) => addTrack(id, channel, samples[i]!, 'imported', sampleSize(90))));
-  change(id, 'video.import', (draft) => {
-    draft.tracks.push(...tracks);
-    draft.cuts.push({ id: newId(), in: 12, out: 20, by: 'user', acceptedBy: who, createdAt: now(), restoredAt: null });
-  });
+function addSampleCase(patient: CaseFile['patient'], procedure: string, doctor: string): CaseFile {
+  const [{ id, name }] = settings.departments as [Settings['departments'][number]];
+  const file: CaseFile = { version: 1, id: newId(), patient, department: { id, name }, procedure, doctor, createdAt: now(), tracks: [], cuts: [], stills: [], exports: [], idle: { status: 'unchecked', in: null, out: null, reason: null } };
+  cases.set(file.id, file);
+  log('case.create', file.id);
+  return file;
+}
+
+async function addSampleCases() {
+  addSampleCase({ hospitalNumber: 'DEMO-1002', name: 'Ravi Kumar', age: 61, sex: 'M' }, 'Upper GI endoscopy', 'Dr Iyer');
+  const file = addSampleCase({ hospitalNumber: 'DEMO-1001', name: 'Asha Rao', age: 54, sex: 'F' }, 'Colonoscopy', 'Dr Mehta');
+  file.tracks = await Promise.all(settings.departments[0]!.channels.map((channel, i) => addTrack(file.id, channel, samples[i]!, 'imported', sampleSize(90))));
+  file.cuts.push({ id: newId(), in: 12, out: 20, by: 'user', acceptedBy: who, createdAt: now(), restoredAt: null });
+  log('video.import', file.id);
+}
+
+/** Puts back the pictures and videos of a saved case. One that can't be shown is left blank, the rest still open. */
+async function addMedia(file: CaseFile, sampleOf: Record<string, number>) {
+  await Promise.allSettled(file.tracks.map(async (track) => {
+    const sample = sampleOf[track.id];
+    const video = sample == null ? await findVideo(track.id) : null;
+    const url = sample == null ? video && URL.createObjectURL(video) : samples[sample];
+    if (url == null) return;
+    media.set(`${file.id}/track/${track.id}`, url);
+    media.set(`${file.id}/poster/${track.id}`, await poster(url, track.duration));
+  }));
+  await Promise.allSettled(file.stills.map(async (still) => drawStill(file.id, still.id, find(file.tracks, still.trackId), still.t)));
+}
+
+/** What this browser saved before or, on a first visit, the two sample cases. */
+export async function start() {
+  const workspace = saves ? await loadWorkspace() : null;
+  if (workspace == null) {
+    await addSampleCases();
+    return;
+  }
+  settings.departments = workspace.departments;
+  for (const { case: file } of workspace.cases) cases.set(file.id, file);
+  audit.push(...workspace.audit.map((entry) => ({ ...entry, who, detail: '' })));
+  await Promise.all(workspace.cases.map(({ case: file, samples: sampleOf }) => addMedia(file, sampleOf)));
 }

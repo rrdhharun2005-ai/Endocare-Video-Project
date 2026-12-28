@@ -26,3 +26,5 @@ tsconfig.*.tsbuildinfo
 /dist-endocare
 /build-endocare
 /dist-web
+/.vercel
+.env*
