@@ -40,11 +40,13 @@ export function ExportDialog({ open, onClose, file, lanes, apply }: { open: bool
     if (results != null) setChecked(results);
   }
 
+  // A browser only saves files to its downloads folder, and always exports exactly.
+  const online = window.endocare.online != null;
   const problems = checked?.filter((result) => !result.ok) ?? [];
   const tools = (
     <div className="dialog-tools">
       <Button kind="plain" onClick={() => { check(); }}>Check files</Button>
-      <Button kind="plain" onClick={() => { attempt(window.endocare.revealCase(file.id)); }}>Show folder</Button>
+      {!online && <Button kind="plain" onClick={() => { attempt(window.endocare.revealCase(file.id)); }}>Show folder</Button>}
     </div>
   );
 
@@ -55,7 +57,7 @@ export function ExportDialog({ open, onClose, file, lanes, apply }: { open: bool
       <>
         {tools}
         <Button onClick={close}>Done</Button>
-        <Button kind="primary" onClick={() => { attempt(window.endocare.revealExport(file.id, done.id)); }}>Show in folder</Button>
+        <Button kind="primary" onClick={() => { attempt(window.endocare.revealExport(file.id, done.id)); }}>{online ? 'Download again' : 'Show in folder'}</Button>
       </>
     );
   } else {
@@ -76,7 +78,7 @@ export function ExportDialog({ open, onClose, file, lanes, apply }: { open: bool
           <Progress fraction={job.fraction} label={job.label} />
         </div>
       )}
-      {job == null && done != null && <p role="status">{count(done.files, 'file')} exported.</p>}
+      {job == null && done != null && <p role="status">{count(done.files, 'file')} exported{online && ' to your downloads folder'}.</p>}
       {job == null && done == null && (
         <>
           <fieldset className="choices">
@@ -90,7 +92,7 @@ export function ExportDialog({ open, onClose, file, lanes, apply }: { open: bool
               ))}
             </div>
           </fieldset>
-          <fieldset className="choices">
+          {!online && <fieldset className="choices">
             <legend>Precision</legend>
             {modes.map(({ value, label, note }) => (
               <label key={value} className="mode" htmlFor={`export-${value}`}>
@@ -98,7 +100,7 @@ export function ExportDialog({ open, onClose, file, lanes, apply }: { open: bool
                 <span><strong>{label}</strong><span className="quiet">{note}</span></span>
               </label>
             ))}
-          </fieldset>
+          </fieldset>}
         </>
       )}
       {job == null && checked != null && (

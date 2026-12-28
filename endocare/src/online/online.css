@@ -1,0 +1,76 @@
+/* The home page and everything before someone is in. The fonts here hold only Latin letters, so they load at once. */
+@font-face { font-family: 'Google Sans Light Load'; src: url('../web/welcome/sans-Regular.woff2'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'Google Sans Light Load'; src: url('../web/welcome/sans-Medium.woff2'); font-weight: 500; font-display: swap; }
+:root.outside { --sans: 'Google Sans Light Load', 'Segoe UI', system-ui, sans-serif; }
+.outside a { color: inherit; }
+.outside .brand { display: inline-flex; align-items: center; gap: 10px; font: 500 18px/24px var(--sans); text-decoration: none; }
+.outside .button { height: 44px; padding: 0 20px; border-radius: 10px; font: 500 15px/20px var(--sans); text-decoration: none; }
+.outside .button.primary { color: #fff; }
+
+/* One screen, never scrolled: the word gives way when the window is short */
+.home { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; height: 100dvh; padding: clamp(16px, 3.5vh, 28px) clamp(24px, 5vw, 72px); overflow: hidden; }
+:is(.home, .asked) header { display: flex; align-items: center; justify-content: space-between; }
+.home main { display: grid; align-content: center; gap: clamp(24px, 4vh, 48px); padding: 32px 0; }
+.home h1 { margin-left: -0.055em; font: 500 min(31vw, 46vh, 520px)/0.86 var(--sans); letter-spacing: -0.02em; -webkit-text-stroke: 0.018em currentColor; }
+.home-about { display: flex; align-items: end; justify-content: space-between; gap: 32px 64px; }
+.home-about p { max-width: 62ch; font: 400 17px/27px var(--sans); color: var(--secondary); text-wrap: pretty; }
+.home-about .button { flex: none; }
+.home footer { display: flex; gap: 20px; font: 400 13px/18px var(--sans); color: var(--secondary); }
+.home footer a { text-decoration: none; }
+.home footer a:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+
+
+.asked { height: 100%; padding: clamp(16px, 3.5vh, 28px) clamp(24px, 5vw, 72px) 72px; overflow: auto; }
+.asked main { max-width: 1040px; margin: clamp(48px, 10vh, 112px) auto 0; }
+.asked h1 { font: 500 clamp(34px, 5vw, 60px)/1.06 var(--sans); letter-spacing: -0.03em; }
+.asked main > p { max-width: 56ch; margin: 20px 0 48px; font: 400 17px/27px var(--sans); color: var(--secondary); }
+.asked dl > div { display: grid; grid-template-columns: 5fr 7fr; gap: 8px 32px; padding: 22px 0; border-top: 1px solid var(--field-line); }
+.asked dt { font: 500 18px/26px var(--sans); }
+.asked dd { font: 400 16px/26px var(--sans); color: var(--secondary); }
+
+.door { display: grid; place-items: center; min-height: 100%; height: 100%; padding: clamp(0px, 5vw, 56px); background: #e4e4e7; overflow: auto; }
+.door-card { display: grid; grid-template-columns: 51fr 49fr; width: min(1180px, 100%); min-height: min(820px, 100%); background: var(--paper); }
+.door main { display: grid; grid-template-rows: auto 1fr; justify-self: center; width: min(420px, 100%); padding: 36px 32px 40px; }
+.door main .brand { justify-self: start; }
+.door-middle { display: grid; align-content: center; padding: 32px 0 0; }
+.door h1 { font: 500 28px/36px var(--sans); overflow-wrap: anywhere; }
+.door h1 + p { margin: 8px 0 28px; font: 400 15px/23px var(--sans); overflow-wrap: anywhere; }
+.door form { display: grid; gap: 18px; }
+.door .field-label { font: 500 14px/18px var(--sans); }
+.icon-field { position: relative; }
+.icon-field > svg { position: absolute; top: 14px; left: 14px; width: 18px; height: 18px; stroke-width: 1.75; color: var(--secondary); pointer-events: none; }
+.icon-field .input { height: 46px; padding: 0 46px 0 42px; border-radius: 10px; font-size: 16px; }
+.icon-field button { position: absolute; top: 3px; right: 3px; display: grid; place-items: center; width: 40px; height: 40px; border: 0; border-radius: 8px; background: none; color: var(--secondary); }
+.icon-field button:hover { color: var(--ink); }
+.icon-field button svg { width: 18px; height: 18px; stroke-width: 1.75; }
+.door-link { padding: 0; border: 0; background: none; color: var(--ink); font: 500 14px/20px var(--sans); cursor: pointer; }
+.door-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+.door-link:disabled { opacity: 0.4; }
+.door-forgot { justify-self: end; margin-top: -8px; }
+.door .button.outline { border: 1px solid var(--field-line); background: var(--paper); color: var(--ink); }
+.door .button.outline:hover { background: var(--side); }
+.door .button svg { width: 18px; height: 18px; }
+.door-or { display: flex; align-items: center; gap: 12px; margin: 20px 0; color: var(--secondary); font: 400 13px/18px var(--sans); }
+.door-or::before, .door-or::after { content: ''; flex: 1; height: 1px; background: var(--field-line); }
+.door-failure { color: var(--live); font: 400 14px/20px var(--sans); }
+.door-foot { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 20px; margin-top: 24px; color: var(--secondary); font: 400 14px/20px var(--sans); }
+.door-foot:has(> :only-child) { gap: 6px; }
+.door-terms { margin-top: 12px; color: var(--secondary); font: 400 13px/18px var(--sans); text-align: center; }
+.door-invites li { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 10px 0; font: 500 15px/20px var(--sans); }
+.door-invites .small { margin-top: 8px; font: 400 13px/18px var(--sans); }
+
+.door aside { display: grid; grid-template-rows: 1fr auto; padding: 48px; background: radial-gradient(75% 60% at 88% 8%, #6b6b70 0%, #6b6b7000 100%), radial-gradient(60% 50% at 40% 60%, #2b2b2e 0%, #2b2b2e00 100%), #111112; color: #fff; }
+.door aside > div { align-self: center; }
+.door aside h2 { font: 400 clamp(32px, 3.6vw, 46px)/1.16 var(--sans); letter-spacing: -0.02em; }
+.door aside div p { max-width: 34ch; margin-top: 20px; font: 400 17px/26px var(--sans); color: #d2d2d7; }
+.door-beta { display: flex; align-items: center; gap: 16px; font: 500 15px/20px var(--sans); }
+.door-beta::after { content: ''; flex: 1; height: 1px; background: #ffffff33; }
+
+@media (max-width: 860px) {
+  .home-about p { font: 400 15px/23px var(--sans); }
+  .asked dl > div { grid-template-columns: minmax(0, 1fr); }
+  .home-about { flex-direction: column; align-items: start; }
+  .door { padding: 0; background: var(--paper); }
+  .door-card { grid-template-columns: minmax(0, 1fr); min-height: 100%; }
+  .door aside { display: none; }
+}

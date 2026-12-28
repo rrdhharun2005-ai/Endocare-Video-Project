@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
+import { channelsFor } from '../../../common/endocare/channels.ts';
 import type { CaseFile, PickResult, RecordingStatus, Settings } from '../../../common/endocare/types.ts';
 import { ReviewScreen } from '../review/ReviewScreen.tsx';
 import { Button, Empty } from '../ui/controls.tsx';
@@ -79,14 +80,22 @@ export function CaseScreen({ caseId, settings, recording, onBack }: {
       </div>
     );
   }
-  if (file == null) return <div className="case-screen"><div className="case-bar" /></div>;
+  if (file == null) {
+    return (
+      <div className="case-screen">
+        <div className="case-bar" />
+        {saving && <Empty title="Saving the recording" actions={<Button onClick={onBack}>Back to cases</Button>}>It opens here when it is done. You can work on other cases meanwhile.</Empty>}
+      </div>
+    );
+  }
 
-  const channels = settings.departments.find(({ id }) => id === file.department.id)?.channels ?? [];
+  const department = settings.departments.find(({ id }) => id === file.department.id);
+  const channels = department?.channels ?? [];
 
   function view(current: CaseFile) {
     if (busy) return <RecordScreen file={current} recording={live!} onStopped={setFile} onBack={onBack} />;
     if (current.tracks.length > 0) return <ReviewScreen file={current} settings={settings} onChange={setFile} onAddVideos={addVideos} onBack={onBack} />;
-    return <StartScreen file={current} channels={channels} starting={starting || warmingUp} onStart={start} onAddVideos={addVideos} onBack={onBack} />;
+    return <StartScreen file={current} channels={channelsFor(department, current.procedure)} starting={starting || warmingUp} onStart={start} onAddVideos={addVideos} onBack={onBack} />;
   }
 
   return (

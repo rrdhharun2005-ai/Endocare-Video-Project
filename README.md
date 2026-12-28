@@ -10,6 +10,29 @@ It is a working demo with made-up patients. It has never been connected to a rea
 
 The real screens over sample videos. Nothing is uploaded and a reload starts afresh. Export, file checks and real capture devices need the installed app.
 
+## Online beta
+
+**https://endocare-omega.vercel.app/** is EndoCare as a website. Anyone can register, with an email and password or with Google, and start an organisation. Only the people it invites see its cases. Each organisation sets up its own departments, procedures and channels.
+
+It records any input the browser sees as a camera, straight to this computer's disk first and then to private storage. It has been tested with Chrome's simulated cameras only, never with a capture card.
+
+| Part | Where |
+|---|---|
+| Pages and API | Vercel, from `src/online` and `src/server` |
+| Database | Neon Postgres. The schema is in [endocare/db](endocare/db), with row level security between organisations |
+| Login and its emails | Neon Auth |
+| Videos and pictures | Neon Object Storage, a private bucket called `media` |
+
+To deploy, sign in with `vercel login`, link the folder with `vercel link`, and set `DATABASE_URL`, `AUTH_URL`, `SITE_URL`, `STORAGE_URL`, `STORAGE_REGION`, `STORAGE_KEY_ID` and `STORAGE_SECRET` in Vercel. Then in `endocare`:
+
+```bash
+OWNER_DATABASE_URL=<owner connection string> node script/endocare/migrate.ts
+STORAGE_URL=<the same address as in Vercel> node script/endocare/buildVercel.ts
+vercel deploy --prebuilt --prod
+```
+
+`src/server/api.test.ts` tests the API against a throwaway Neon branch: `DATABASE_URL=<app role on that branch> yarn test run src/server`.
+
 ## Install it with one line
 
 On 64-bit Windows 10 or 11, open PowerShell and paste:
@@ -43,7 +66,7 @@ To open it again, double-click `Open EndoCare.cmd` in that folder. To update, ru
 | [samples](samples) | Made-up recordings used by the demo |
 | [oss](oss) | Copies of the open source projects we studied, each under its own licence |
 
-For developers: `src/{common,main,renderer}/endocare` is the app, `src/web` is the browser demo, and [the security checklist](endocare/security/CHECKLIST.md) lists what was attacked and what is still a risk.
+For developers: `src/{common,main,renderer}/endocare` is the app, `src/web` is the browser demo, `src/online` and `src/server` are the online beta, and [the security checklist](endocare/security/CHECKLIST.md) lists what was attacked and what is still a risk.
 
 ## Licence
 

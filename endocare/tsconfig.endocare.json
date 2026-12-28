@@ -12,5 +12,5 @@
     "erasableSyntaxOnly": true,
     "verbatimModuleSyntax": true
   },
-  "include": ["src/common/endocare", "src/main/endocare", "src/preload/endocare.ts", "src/renderer/endocare", "script/endocare", "src/web", "endocare.vite.config.ts", "web.vite.config.ts"]
+  "include": ["src/common/endocare", "src/main/endocare", "src/preload/endocare.ts", "src/renderer/endocare", "script/endocare", "src/web", "src/online", "src/server", "endocare.vite.config.ts", "web.vite.config.ts", "online.vite.config.ts"]
 }

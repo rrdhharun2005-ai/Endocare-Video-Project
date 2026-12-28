@@ -16,10 +16,19 @@ export interface Channel {
   device: string | null
 }
 
+/** Something a department does. It records the channels chosen here, or all of them when none is. */
+export interface Procedure {
+  id: string
+  name: string
+  channelIds: string[]
+}
+
 export interface Department {
   id: string
   name: string
   channels: Channel[]
+  /** Only in the online app */
+  procedures?: Procedure[] | undefined
 }
 
 export interface Settings {
@@ -236,8 +245,21 @@ export interface EndoCareEvents {
   settings: Settings
 }
 
+export interface Person { id: string, name: string, email: string, role: 'admin' | 'staff', invited: boolean }
+
+/** Only in the online app, where staff sign in and share their team's cases */
+export interface OnlineApi {
+  me: Person
+  teamName: string
+  listStaff: () => Promise<Person[]>
+  addStaff: (person: Omit<Person, 'id' | 'invited'>) => Promise<void>
+  removeStaff: (id: string) => Promise<void>
+  signOut: () => Promise<void>
+}
+
 /** What the preload puts on window.endocare. Failed calls reject with an Error whose message is fit to show. */
 export interface EndoCareBridge extends EndoCareApi {
+  online?: OnlineApi
   /** Files dropped on the window. The preload resolves the path, the page can't. */
   pickDropped: (files: File[]) => Promise<PickResult>
   on: <K extends keyof EndoCareEvents>(event: K, listener: (payload: EndoCareEvents[K]) => void) => () => void
