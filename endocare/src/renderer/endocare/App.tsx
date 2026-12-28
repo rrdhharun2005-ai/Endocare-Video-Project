@@ -36,6 +36,7 @@ export function App() {
   const goHome = useCallback(() => setRoute({ screen: 'cases' }), []);
 
   if (settings == null) return null;
+  const { online } = window.endocare;
   const here = route.screen === 'case' ? 'cases' : route.screen;
 
   return (
@@ -44,6 +45,7 @@ export function App() {
         <div className="brand">
           <img src={logo} alt="" width={22} height={22} />
           EndoCare
+          {window.endocare.online != null && <span className="beta">Beta</span>}
         </div>
         {recording != null && (
           <button type="button" className="nav-live" onClick={() => openCase(recording.caseId)}>
@@ -63,8 +65,10 @@ export function App() {
         {info != null && (
           <div className="foot">
             {info.ffmpeg == null && <span>FFmpeg is missing</span>}
-            <span>{size(info.freeBytes)} free</span>
+            {online == null && <span>{size(info.freeBytes)} free</span>}
             <span className="truncate">{info.operator}</span>
+            {online != null && <span className="truncate">{online.teamName}</span>}
+            {online != null && <button type="button" className="sign-out" disabled={recording != null} onClick={() => { online.signOut(); }}>Sign out</button>}
           </div>
         )}
       </aside>

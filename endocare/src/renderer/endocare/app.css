@@ -7,6 +7,11 @@
 .nav-item:hover { background: var(--hover); color: var(--ink); }
 .nav-item[aria-current='page'] { background: var(--selected); color: var(--ink); font-weight: 500; }
 .sidebar .foot { display: grid; gap: 2px; margin-top: auto; padding: 0 10px; color: var(--tertiary); font: var(--text-small); }
+/* Only in the online app */
+.sidebar .beta { padding: 1px 6px; border-radius: var(--radius-s); background: var(--selected); color: var(--secondary); font: var(--text-small); }
+.sidebar .sign-out { justify-self: start; margin: 6px 0 0 -8px; padding: 4px 8px; border: 0; border-radius: var(--radius-s); background: transparent; color: var(--secondary); }
+.sidebar .sign-out:hover { background: var(--hover); color: var(--ink); }
+.sidebar .sign-out:disabled { opacity: 0.4; pointer-events: none; }
 .nav-live { display: flex; align-items: center; gap: 10px; width: 100%; height: 32px; margin-bottom: 8px; padding: 0 13px; border: 0; border-radius: var(--radius); background: transparent; color: var(--live); font: var(--text-label); text-align: left; }
 .nav-live:hover { background: var(--hover); }
 .live-dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--live); animation: breathe 2.4s ease-in-out infinite; }

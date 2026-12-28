@@ -27,9 +27,9 @@ export function Activity() {
       {error != null && <LoadFailed message={error} retry={reload} />}
       {data != null && (
         <>
-          <p className={data.intact ? 'quiet' : 'broken'}>
+          {window.endocare.online == null && <p className={data.intact ? 'quiet' : 'broken'}>
             {data.intact ? 'The record is intact: no entry has been changed or removed.' : 'The record is not intact: an entry was changed or removed outside EndoCare. Tell whoever looks after this computer.'}
-          </p>
+          </p>}
           {data.entries.length === 0 && <p className="quiet">Nothing has happened yet.</p>}
           <ol className="activity">
             {data.entries.slice(0, shown).map((entry, index) => {

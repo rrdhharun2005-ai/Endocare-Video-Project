@@ -38,10 +38,14 @@ export const departmentSchema = z.strictObject({
   id,
   name: line(60).min(1, 'Name the department'),
   channels: z.array(channelSchema).max(16, 'At most 16 channels'),
-});
+  procedures: z.array(z.strictObject({ id, name: line(200).min(1, 'Name every procedure'), channelIds: z.array(id).max(16) })).max(300, 'At most 300 procedures').optional(),
+}).refine(({ channels, procedures = [] }) => {
+  const known = new Set(channels.map((channel) => channel.id));
+  return procedures.every(({ channelIds }) => channelIds.every((channelId) => known.has(channelId)));
+}, 'A procedure uses a channel that is gone');
 
 export const departmentsSchema = z.array(departmentSchema).min(1).max(50).refine((departments) => {
-  const ids = departments.flatMap((department) => [department.id, ...department.channels.map((channel) => channel.id)]);
+  const ids = departments.flatMap((department) => [department.id, ...department.channels.map((channel) => channel.id), ...(department.procedures ?? []).map((procedure) => procedure.id)]);
   return new Set(ids).size === ids.length;
 }, 'Two channels share an id');
 

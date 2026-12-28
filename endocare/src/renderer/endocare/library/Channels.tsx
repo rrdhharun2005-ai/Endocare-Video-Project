@@ -6,6 +6,7 @@ import type { Channel, Department } from '../../../common/endocare/types.ts';
 import { Button, Field, IconButton, Input, Select } from '../ui/controls.tsx';
 import { useToaster } from '../ui/toast.tsx';
 import { deviceLabel, move } from './logic.ts';
+import { Procedures } from './Procedures.tsx';
 import { useLoaded } from './useLoaded.ts';
 
 const listDevices = () => window.endocare.listDevices();
@@ -102,10 +103,11 @@ export function Channels({ initial, onSaved }: { initial: Department[], onSaved:
 
   function removeChannel(channel: Channel, index: number) {
     const departmentId = department!.id;
-    save(change({ channels: department!.channels.filter(({ id }) => id !== channel.id) }));
+    const { procedures } = department!;
+    save(change({ channels: department!.channels.filter(({ id }) => id !== channel.id), procedures: procedures?.map((item) => ({ ...item, channelIds: item.channelIds.filter((id) => id !== channel.id) })) }));
     say(`${channel.name.trim() || 'Channel'} removed. Its old recordings are untouched.`, {
       label: 'Undo',
-      run: () => save(latestRef.current.map((item) => (item.id === departmentId ? { ...item, channels: item.channels.toSpliced(index, 0, channel) } : item))),
+      run: () => save(latestRef.current.map((item) => (item.id === departmentId ? { ...item, channels: item.channels.toSpliced(index, 0, channel), procedures } : item))),
     });
   }
 
@@ -113,7 +115,7 @@ export function Channels({ initial, onSaved }: { initial: Department[], onSaved:
     const id = crypto.randomUUID();
     focusRef.current = '.department-name input';
     setChosenId(id);
-    save([...latestRef.current, { id, name: 'New department', channels: [] }]);
+    save([...latestRef.current, { id, name: 'New department', channels: [], ...(window.endocare.online != null && { procedures: [] }) }]);
   }
 
   function removeDepartment() {
@@ -212,6 +214,7 @@ export function Channels({ initial, onSaved }: { initial: Department[], onSaved:
           : <span className="quiet">A department holds up to {maxChannels} channels.</span>}
         {departments.length > 1 && <Button kind="plain" onClick={removeDepartment}>Remove department</Button>}
       </div>
+      {department.procedures != null && <Procedures department={department} edit={(procedures) => edit(change({ procedures }))} save={(procedures) => save(procedures == null ? undefined : change({ procedures }))} />}
       <p className="quiet small">Removing a channel or department never touches recordings already made.</p>
     </section>
   );

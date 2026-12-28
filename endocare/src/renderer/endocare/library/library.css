@@ -77,3 +77,14 @@
 .activity { display: grid; }
 .activity li { display: grid; grid-template-columns: 140px minmax(0, 1fr) 96px; gap: 16px; padding: 7px 0; border-bottom: 1px solid var(--line); }
 .activity li > :last-child { text-align: right; }
+
+/* Only in the online app */
+.procedures { display: grid; justify-items: start; gap: 10px; margin-top: 10px; }
+.procedures ul { display: grid; gap: 14px; width: 100%; }
+.procedure-name { display: flex; gap: 8px; }
+.procedures .field-error { margin-top: 4px; color: var(--live); font: var(--text-small); }
+.procedure-channels { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 8px; }
+.procedure-channels label { display: flex; align-items: center; gap: 6px; min-width: 0; max-width: 240px; }
+.procedure-channels input { flex: none; margin: 0; accent-color: var(--ink); }
+.people li { display: grid; grid-template-columns: minmax(0, 1fr) auto 32px; align-items: center; gap: 16px; min-height: 52px; padding: 7px 0; border-bottom: 1px solid var(--line); }
+.add-person { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 110px auto; align-items: end; gap: 8px; }

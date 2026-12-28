@@ -17,7 +17,7 @@ export function ImportDialog({ open, picked, file, channels, onClose, onImported
 
   async function add() {
     const requests = files.map(({ token }, i) => ({ token, channelId: chosen[i]! }));
-    const imported = await run('Copying', (jobId) => window.endocare.importVideos(file.id, jobId, requests));
+    const imported = await run(window.endocare.online == null ? 'Copying' : 'Uploading', (jobId) => window.endocare.importVideos(file.id, jobId, requests));
     // The tokens are spent either way, so a failed import starts again from choosing the files.
     if (imported != null) onImported(imported);
     onClose();
@@ -33,7 +33,7 @@ export function ImportDialog({ open, picked, file, channels, onClose, onImported
       open={open}
       onClose={onClose}
       title={title()}
-      description={usable ? 'The originals on your USB stick are copied, not moved.' : undefined}
+      description={usable ? window.endocare.online == null ? 'The originals on your USB stick are copied, not moved.' : 'Copies are uploaded for your organisation. The originals stay where they are.' : undefined}
       locked={running}
       wide
       footer={(

@@ -49,6 +49,10 @@ export function NewCaseDialog({ open, settings, cases, onClose, onCreated }: {
   const known = earlier[0]?.patient;
   const department = settings.departments.find(({ id }) => id === departmentId) ?? settings.departments[0];
 
+  /** What the department is set up for, or without that what was typed before */
+  const listed = department?.procedures?.map(({ name }) => name) ?? [];
+  const procedures = [...listed, ...recent(cases, 'procedure').filter((value) => !listed.some((name) => name.toLowerCase() === value.toLowerCase()))];
+
   const set = (key: keyof Form, value: string) => setForm((current) => ({ ...current, [key]: value }));
 
   function changeNumber(value: string) {
@@ -149,7 +153,7 @@ export function NewCaseDialog({ open, settings, cases, onClose, onCreated }: {
         <Field label="Doctor">
           {(props) => <Input {...props} {...text('doctor')} maxLength={120} list={`${listId}-doctors`} />}
         </Field>
-        <datalist id={`${listId}-procedures`}>{recent(cases, 'procedure').map((value) => <option key={value} value={value} />)}</datalist>
+        <datalist id={`${listId}-procedures`}>{procedures.map((value) => <option key={value} value={value} />)}</datalist>
         <datalist id={`${listId}-doctors`}>{recent(cases, 'doctor').map((value) => <option key={value} value={value} />)}</datalist>
         {failure != null && <p className="form-failure" role="alert">{failure}</p>}
       </form>
